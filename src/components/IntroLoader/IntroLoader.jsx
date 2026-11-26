@@ -1,33 +1,22 @@
 import React, { useEffect, useState } from 'react';
+import './IntroLoader.css';
 
 function IntroLoader({ onFinish }) {
     const [progress, setProgress] = useState(0);
     const [isFadingOut, setIsFadingOut] = useState(false);
 
     useEffect(() => {
-        // Controlled, cinematic progressive loading bar (approx 2.2 - 2.5 seconds)
+        // Snappy ~1.0s progressive loading bar
         const interval = setInterval(() => {
             setProgress((prev) => {
                 if (prev >= 100) {
                     clearInterval(interval);
                     return 100;
                 }
-
-                // Smooth gradual steps
-                let step = 1;
-                if (prev < 40) {
-                    step = Math.floor(Math.random() * 2) + 2; // 2-3%
-                } else if (prev < 80) {
-                    step = Math.floor(Math.random() * 2) + 1; // 1-2%
-                } else if (prev < 95) {
-                    step = 1; // slow down near completion
-                } else {
-                    step = 1;
-                }
-
+                const step = prev < 50 ? 5 : prev < 85 ? 4 : 3;
                 return Math.min(100, prev + step);
             });
-        }, 40);
+        }, 28);
 
         return () => clearInterval(interval);
     }, []);
@@ -36,11 +25,11 @@ function IntroLoader({ onFinish }) {
         if (progress === 100) {
             const fadeTimer = setTimeout(() => {
                 setIsFadingOut(true);
-            }, 350);
+            }, 180);
 
             const removeTimer = setTimeout(() => {
                 if (onFinish) onFinish();
-            }, 850);
+            }, 580);
 
             return () => {
                 clearTimeout(fadeTimer);
@@ -49,8 +38,18 @@ function IntroLoader({ onFinish }) {
         }
     }, [progress, onFinish]);
 
+    const handleSkip = () => {
+        setIsFadingOut(true);
+        setTimeout(() => {
+            if (onFinish) onFinish();
+        }, 250);
+    };
+
     return (
         <div className={`intro-splash-screen ${isFadingOut ? 'fade-out' : ''}`}>
+            <button type="button" className="intro-skip-btn" onClick={handleSkip}>
+                Skip
+            </button>
             <div className="intro-splash-content">
                 <div className="intro-logo-container">
                     <div className="intro-logo-badge">

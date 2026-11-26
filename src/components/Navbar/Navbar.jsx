@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
-import { FileText, Printer, RotateCcw, FileCheck, Check, Download, Upload } from 'lucide-react';
+import { Printer, RotateCcw, FileCheck, Check, Download, Upload, Palette, CloudCheck } from 'lucide-react';
+import './Navbar.css';
 
 function Navbar({
     onReset,
@@ -19,9 +20,13 @@ function Navbar({
     const colors = [
         { name: 'Slate', value: '#0f172a' },
         { name: 'Navy', value: '#1e3a8a' },
+        { name: 'Indigo', value: '#4338ca' },
+        { name: 'Teal', value: '#0f766e' },
         { name: 'Emerald', value: '#065f46' },
         { name: 'Burgundy', value: '#831843' }
     ];
+
+    const isCustomColor = !colors.some((c) => c.value.toLowerCase() === currentColor.toLowerCase());
 
     const handleTriggerImport = () => {
         if (fileInputRef.current) {
@@ -35,10 +40,13 @@ function Navbar({
                 <div className="logo">
                     <img src="/MDLogo.png" alt="CV Studio Logo" className="logo-icon" />
                     <span>CV Studio</span>
+                    <span className="save-status-pill" title="Auto-saved to your browser">
+                        <CloudCheck size={13} />
+                        <span>Saved</span>
+                    </span>
                 </div>
 
                 <div className="header-actions">
-                    {/* Hidden file input for JSON import */}
                     <input
                         type="file"
                         ref={fileInputRef}
@@ -47,27 +55,27 @@ function Navbar({
                         style={{ display: 'none' }}
                     />
 
-                    <button className="btn btn-secondary btn-action" onClick={handleTriggerImport} title="Import CV data from JSON">
+                    <button type="button" className="btn btn-secondary btn-action" onClick={handleTriggerImport} title="Import CV data from JSON">
                         <Upload size={14} />
                         <span className="btn-text">Import</span>
                     </button>
 
-                    <button className="btn btn-secondary btn-action" onClick={onExportJSON} title="Backup CV data as JSON">
+                    <button type="button" className="btn btn-secondary btn-action" onClick={onExportJSON} title="Backup CV data as JSON">
                         <Download size={14} />
                         <span className="btn-text">Backup</span>
                     </button>
 
-                    <button className="btn btn-secondary btn-action" onClick={onLoadSample} title="Load sample data">
+                    <button type="button" className="btn btn-secondary btn-action" onClick={onLoadSample} title="Load sample data">
                         <FileCheck size={14} />
                         <span className="btn-text">Sample</span>
                     </button>
 
-                    <button className="btn btn-secondary btn-action" onClick={onReset} title="Clear all fields">
+                    <button type="button" className="btn btn-secondary btn-action" onClick={onReset} title="Clear all fields">
                         <RotateCcw size={14} />
                         <span className="btn-text">Clear</span>
                     </button>
 
-                    <button className="btn btn-primary btn-action" onClick={onPrint} title="Download or print your CV">
+                    <button type="button" className="btn btn-primary btn-action" onClick={onPrint} title="Download or print your CV">
                         <Printer size={14} />
                         <span className="btn-text">PDF</span>
                     </button>
@@ -81,9 +89,11 @@ function Navbar({
                     <div className="color-dots">
                         {colors.map((c) => (
                             <button
+                                type="button"
                                 key={c.value}
                                 onClick={() => onColorChange(c.value)}
                                 title={c.name}
+                                aria-label={`Accent color ${c.name}`}
                                 className={`color-dot ${currentColor === c.value ? 'active' : ''}`}
                                 style={{ backgroundColor: c.value }}
                             >
@@ -92,6 +102,21 @@ function Navbar({
                                 )}
                             </button>
                         ))}
+                        <label
+                            className={`color-dot color-dot-custom ${isCustomColor ? 'active' : ''}`}
+                            title="Custom accent color"
+                            style={isCustomColor ? { backgroundColor: currentColor } : undefined}
+                        >
+                            {!isCustomColor && <Palette size={11} color="#475569" />}
+                            {isCustomColor && <Check size={11} strokeWidth={3.5} color="#ffffff" />}
+                            <input
+                                type="color"
+                                value={currentColor}
+                                onChange={(e) => onColorChange(e.target.value)}
+                                aria-label="Pick custom accent color"
+                                className="color-picker-hidden"
+                            />
+                        </label>
                     </div>
                 </div>
 
@@ -100,16 +125,25 @@ function Navbar({
                     <span className="control-label">Layout:</span>
                     <div className="layout-btn-group">
                         <button
+                            type="button"
                             className={`btn ${template === 'single' ? 'btn-primary' : 'btn-secondary'} btn-xs`}
                             onClick={() => onTemplateChange('single')}
                         >
                             Single
                         </button>
                         <button
+                            type="button"
                             className={`btn ${template === 'two-column' ? 'btn-primary' : 'btn-secondary'} btn-xs`}
                             onClick={() => onTemplateChange('two-column')}
                         >
                             2-Col
+                        </button>
+                        <button
+                            type="button"
+                            className={`btn ${template === 'executive' ? 'btn-primary' : 'btn-secondary'} btn-xs`}
+                            onClick={() => onTemplateChange('executive')}
+                        >
+                            Exec
                         </button>
                     </div>
                 </div>
@@ -121,8 +155,10 @@ function Navbar({
                         value={font}
                         onChange={(e) => onFontChange(e.target.value)}
                         className="font-select"
+                        aria-label="Select CV font"
                     >
-                        <option value="sans">Sans</option>
+                        <option value="sans">Inter</option>
+                        <option value="jakarta">Jakarta</option>
                         <option value="serif">Serif</option>
                     </select>
                 </div>

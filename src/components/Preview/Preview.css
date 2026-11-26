@@ -1,0 +1,454 @@
+.preview-panel {
+  width: 54%;
+  height: 100%;
+  overflow: auto;
+  background-color: var(--bg-app);
+  padding: 1.25rem 1.5rem 2.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* Preview Zoom Toolbar */
+.preview-toolbar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  padding: 0.25rem 0.6rem;
+  box-shadow: var(--shadow-sm);
+  position: sticky;
+  top: 0;
+  z-index: 15;
+}
+
+.preview-zoom-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 0.2rem;
+  border-radius: 50%;
+}
+
+.preview-zoom-btn:hover {
+  background: #f1f5f9;
+  color: var(--text-main);
+}
+
+.preview-zoom-value {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-main);
+  min-width: 38px;
+  text-align: center;
+}
+
+.preview-zoom-fit {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  background: #f8fafc;
+  color: var(--text-muted);
+  cursor: pointer;
+  margin-left: 0.2rem;
+}
+
+.preview-zoom-fit.active {
+  background: var(--text-main);
+  color: #ffffff;
+  border-color: var(--text-main);
+}
+
+.cv-zoom-stage {
+  position: relative;
+  flex-shrink: 0;
+}
+
+/* A4 Sheet Preview (Standard Dimensions) */
+.cv-sheet {
+  width: 210mm;
+  min-height: 297mm;
+  background: #ffffff;
+  box-shadow: var(--shadow-paper);
+  padding: 20mm 18mm;
+  box-sizing: border-box;
+}
+
+.cv-sheet.cv-template-executive {
+  padding: 0;
+  overflow: hidden;
+}
+
+/* CV SECTION */
+.cv-header {
+  border-bottom: 2px solid var(--text-main);
+  padding-bottom: 1.15rem;
+  margin-bottom: 1.35rem;
+}
+
+.cv-header-executive {
+  color: #ffffff;
+  border-bottom: none;
+  padding: 18mm 18mm 14mm;
+  margin-bottom: 0;
+}
+
+.cv-header-executive .cv-name {
+  color: #ffffff;
+}
+
+.cv-header-executive .cv-title {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.cv-header-executive .cv-contact-bar {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.cv-header-executive .cv-contact-link {
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.cv-executive-body {
+  padding: 14mm 18mm 18mm;
+}
+
+.cv-name {
+  font-size: 2.1rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--text-main);
+  line-height: 1.15;
+  margin-bottom: 0.3rem;
+}
+
+.cv-title {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 0.7rem;
+}
+
+.cv-contact-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.contact-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.cv-contact-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.cv-contact-link:hover {
+  text-decoration: underline;
+}
+
+.cv-block {
+  margin-bottom: 1.35rem;
+}
+
+.cv-block:last-child {
+  margin-bottom: 0;
+}
+
+.cv-section-heading {
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-main);
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 0.3rem;
+  margin-bottom: 0.7rem;
+  break-after: avoid;
+}
+
+.cv-summary-text {
+  font-size: 0.86rem;
+  color: var(--text-main);
+  line-height: 1.6;
+}
+
+.cv-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.cv-list-compact {
+  gap: 0.6rem;
+}
+
+.cv-item {
+  break-inside: avoid;
+}
+
+.cv-item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.cv-item-title {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.cv-item-date {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.cv-item-subtitle {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-bottom: 0.25rem;
+}
+
+.cv-item-desc {
+  font-size: 0.83rem;
+  color: #334155;
+  line-height: 1.5;
+  margin-top: 0.2rem;
+}
+
+.cv-bullet-list {
+  margin: 0.25rem 0 0 1.15rem;
+  padding: 0;
+  font-size: 0.83rem;
+  color: #334155;
+  line-height: 1.5;
+}
+
+.cv-bullet-list li {
+  margin-bottom: 0.15rem;
+}
+
+.cv-project-link {
+  font-size: 0.78rem;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.cv-project-link:hover {
+  text-decoration: underline;
+}
+
+.cv-skills-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.cv-skill-badge {
+  font-size: 0.76rem;
+  padding: 0.22rem 0.55rem;
+  background-color: #f1f5f9;
+  color: var(--text-main);
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font-weight: 500;
+}
+
+.cv-languages-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.5rem;
+}
+
+.cv-language-row {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  font-size: 0.83rem;
+}
+
+.cv-language-name {
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.cv-language-level {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.cv-two-column-body {
+  display: grid;
+  grid-template-columns: 64mm 1fr;
+  gap: 12mm;
+  margin-top: 1.25rem;
+}
+
+.cv-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  border-right: 1px solid var(--border-color);
+  padding-right: 10mm;
+}
+
+.cv-main-column {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.cv-sidebar-contacts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.cv-sidebar .sidebar-contact-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  word-break: break-word;
+}
+
+.cv-sidebar .sidebar-contact-item svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.cv-sidebar .cv-languages-list {
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+@media (max-width: 860px) {
+  .main-workspace.show-edit .preview-panel {
+    display: none !important;
+  }
+
+  .main-workspace.show-preview .preview-panel {
+    display: block !important;
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
+    padding: 1rem 0.85rem 3rem;
+    background-color: var(--bg-app);
+  }
+
+  .cv-zoom-stage {
+    width: 100% !important;
+    height: auto !important;
+  }
+
+  .cv-sheet {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: auto !important;
+    padding: 1.4rem 1.15rem !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08) !important;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    transform: none !important;
+  }
+
+  .cv-sheet.cv-template-executive {
+    padding: 0 !important;
+  }
+
+  .cv-header-executive {
+    padding: 1.25rem 1.15rem !important;
+  }
+
+  .cv-executive-body {
+    padding: 1.15rem !important;
+  }
+
+  .cv-name {
+    font-size: 1.55rem;
+  }
+
+  .cv-title {
+    font-size: 0.85rem;
+  }
+
+  .cv-contact-bar {
+    gap: 0.6rem;
+    font-size: 0.75rem;
+  }
+
+  .cv-two-column-body {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+
+  .cv-sidebar {
+    border-right: none;
+    padding-right: 0;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 1rem;
+    gap: 1rem;
+  }
+}
+
+@media print {
+  .preview-toolbar {
+    display: none !important;
+  }
+
+  .preview-panel {
+    background: #ffffff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    height: auto !important;
+    width: 100% !important;
+    overflow: visible !important;
+    display: block !important;
+  }
+
+  .cv-zoom-stage {
+    width: 100% !important;
+    height: auto !important;
+  }
+
+  .cv-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 auto !important;
+    width: 100% !important;
+    min-height: auto !important;
+    transform: none !important;
+    padding: 14mm 15mm !important;
+  }
+
+  .cv-sheet.cv-template-executive {
+    padding: 0 !important;
+  }
+}
