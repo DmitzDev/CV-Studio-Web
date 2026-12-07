@@ -404,17 +404,6 @@
   margin-bottom: 0.15rem;
 }
 
-.cv-project-link {
-  font-size: 0.78rem;
-  font-weight: 500;
-  text-decoration: none;
-  word-break: break-all;
-}
-
-.cv-project-link:hover {
-  text-decoration: underline;
-}
-
 .cv-skills-grid {
   display: flex;
   flex-wrap: wrap;

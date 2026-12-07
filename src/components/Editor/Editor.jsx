@@ -488,7 +488,7 @@ function Editor({
                         icon={FolderGit2}
                         count={projects.length}
                         {...commonProps}
-                        onAdd={() => addListItem('projects', { name: '', link: '', description: '' })}
+                        onAdd={() => addListItem('projects', { name: '', description: '' })}
                     >
                         {projects.length === 0 ? (
                             <p className="empty-section-hint">No projects added yet. Click &quot;+ Add&quot; to showcase your work.</p>
@@ -504,7 +504,7 @@ function Editor({
                                         onRemove={() => removeListItem('projects', project.id)}
                                     />
                                     <div className="input-grid">
-                                        <div className="form-group">
+                                        <div className="form-group input-full">
                                             <label>Project / Work Name</label>
                                             <input
                                                 type="text"
@@ -512,16 +512,6 @@ function Editor({
                                                 placeholder={ph.projectName}
                                                 value={project.name}
                                                 onChange={(e) => updateListItem('projects', project.id, 'name', e.target.value)}
-                                            />
-                                        </div>
-                                        <div className="form-group">
-                                            <label>Link / Portfolio URL</label>
-                                            <input
-                                                type="text"
-                                                className="form-control"
-                                                placeholder="https://..."
-                                                value={project.link}
-                                                onChange={(e) => updateListItem('projects', project.id, 'link', e.target.value)}
                                             />
                                         </div>
                                         <div className="form-group input-full">

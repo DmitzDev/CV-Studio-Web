@@ -354,28 +354,14 @@ function Preview({ profile }) {
                             {track.placeholders?.projectLabel || 'Featured Projects'}
                         </h2>
                         <div className="cv-list">
-                            {projects.map((item) => {
-                                const href = safeUrl(item.link);
-                                return (
-                                    <div key={item.id} className="cv-item">
-                                        <div className="cv-item-header">
-                                            <span className="cv-item-title">{item.name || 'Untitled Project'}</span>
-                                            {href && (
-                                                <a
-                                                    href={href}
-                                                    target="_blank"
-                                                    rel="noreferrer"
-                                                    className="cv-project-link"
-                                                    style={{ color: themeColor }}
-                                                >
-                                                    {item.link.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '')}
-                                                </a>
-                                            )}
-                                        </div>
-                                        {renderDescription(item.description)}
+                            {projects.map((item) => (
+                                <div key={item.id} className="cv-item">
+                                    <div className="cv-item-header">
+                                        <span className="cv-item-title">{item.name || 'Untitled Project'}</span>
                                     </div>
-                                );
-                            })}
+                                    {renderDescription(item.description)}
+                                </div>
+                            ))}
                         </div>
                     </section>
                 ) : null;

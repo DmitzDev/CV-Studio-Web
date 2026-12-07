@@ -93,7 +93,6 @@ export const CAREER_TRACKS = {
                 {
                     id: 'tech-proj-1',
                     name: 'CV Studio — Role-Adaptive Resume Builder',
-                    link: 'https://github.com/alexrivera/cv-studio',
                     description: '- Built an ATS-friendly resume studio with multi-profile persistence, live A4 zoom, and print-exact PDF export using React 19 and Vite.\n- Engineered client-side image compression and dynamic section ordering.'
                 }
             ],
@@ -276,13 +275,11 @@ export const CAREER_TRACKS = {
                 {
                     id: 'cre-proj-1',
                     name: 'Solara Wellness — Brand & Mobile App Redesign',
-                    link: 'https://behance.net/mialorenzo/solara',
                     description: '- Designed end-to-end visual identity, typography scale, and 45+ mobile app screens in Figma.\n- Increased onboarding completion by 34% post-launch.'
                 },
                 {
                     id: 'cre-proj-2',
                     name: 'Kape Lokal — Packaging & Social Launch',
-                    link: 'https://dribbble.com/mialorenzo',
                     description: '- Created packaging illustrations, art direction, and launch reels reaching 250K+ organic views.'
                 }
             ],
@@ -377,7 +374,6 @@ export const CAREER_TRACKS = {
                 {
                     id: 'fg-proj-1',
                     name: 'Barangay Document Request Portal (Capstone)',
-                    link: 'https://github.com/paolomendoza/brgy-portal',
                     description: '- Developed a web-based document tracking system that cut resident queue times in simulated testing.\n- Handled frontend forms, status notifications, and MySQL database schema.'
                 }
             ],
