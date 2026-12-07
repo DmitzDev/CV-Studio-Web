@@ -2,8 +2,8 @@
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.5);
-  backdrop-filter: blur(2px);
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(3px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -14,10 +14,11 @@
 .modal-card {
   width: 100%;
   max-width: 400px;
-  background: #ffffff;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   padding: 1.25rem;
-  box-shadow: 0 20px 35px rgba(15, 23, 42, 0.2);
+  box-shadow: var(--shadow-popover);
 }
 
 .modal-header {
@@ -34,13 +35,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #f1f5f9;
+  background: var(--bg-subtle);
   color: var(--text-main);
 }
 
 .modal-icon-badge.is-danger {
-  background: #fee2e2;
-  color: #dc2626;
+  background: rgba(239, 68, 68, 0.14);
+  color: #ef4444;
 }
 
 .modal-close-btn {
@@ -50,10 +51,13 @@
   cursor: pointer;
   padding: 0.25rem;
   border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .modal-close-btn:hover {
-  background: #f1f5f9;
+  background: var(--bg-hover);
   color: var(--text-main);
 }
 

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { PenTool, Eye } from 'lucide-react';
 import Navbar from './components/Navbar/Navbar';
 import Editor from './components/Editor/Editor';
@@ -6,28 +6,22 @@ import Preview from './components/Preview/Preview';
 import IntroLoader from './components/IntroLoader/IntroLoader';
 import Toast from './components/Toast/Toast';
 import ConfirmModal from './components/ConfirmModal/ConfirmModal';
-import { initialCVData, emptyCVData, normalizeCVData } from './data/sampleData';
+import TrackPickerModal from './components/TrackPickerModal/TrackPickerModal';
+import CVManagerModal from './components/CVManagerModal/CVManagerModal';
+import { getTrackConfig } from './data/careerTracks';
+import {
+  PROFILES_STORAGE_KEY,
+  ACTIVE_PROFILE_KEY,
+  emptyCVData,
+  normalizeCVData,
+  createProfileFromTrack,
+  loadInitialProfiles
+} from './data/sampleData';
 import './App.css';
 
-function safeReadStorage(key, fallback) {
-  try {
-    return localStorage.getItem(key) || fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-function safeReadCVData() {
-  try {
-    const saved = localStorage.getItem('minimalist_cv_data');
-    if (!saved) return initialCVData;
-    return normalizeCVData(JSON.parse(saved));
-  } catch {
-    return initialCVData;
-  }
-}
-
 function App() {
+  const initialStore = useMemo(() => loadInitialProfiles(), []);
+
   const [isLoading, setIsLoading] = useState(() => {
     try {
       return !sessionStorage.getItem('cv_studio_intro_seen');
@@ -36,13 +30,29 @@ function App() {
     }
   });
 
-  const [template, setTemplate] = useState(() => safeReadStorage('minimalist_cv_layout', 'single'));
-  const [themeColor, setThemeColor] = useState(() => safeReadStorage('minimalist_cv_theme', '#0f172a'));
-  const [font, setFont] = useState(() => safeReadStorage('minimalist_cv_font', 'sans'));
-  const [cvData, setCvData] = useState(safeReadCVData);
+  const [workspaceTheme, setWorkspaceTheme] = useState(() => {
+    try {
+      return localStorage.getItem('cv_studio_theme_mode') || 'light';
+    } catch {
+      return 'light';
+    }
+  });
+
+  const [profiles, setProfiles] = useState(initialStore.profiles);
+  const [activeProfileId, setActiveProfileId] = useState(initialStore.activeId);
   const [mobileTab, setMobileTab] = useState('edit');
   const [toasts, setToasts] = useState([]);
   const [isResetModalOpen, setIsResetModalOpen] = useState(false);
+  const [isCVManagerOpen, setIsCVManagerOpen] = useState(false);
+  const [trackPickerState, setTrackPickerState] = useState({
+    isOpen: initialStore.isFirstVisit,
+    mode: 'onboarding' // 'onboarding' | 'create' | 'switch'
+  });
+
+  const activeProfile = useMemo(
+    () => profiles.find((p) => p.id === activeProfileId) || profiles[0],
+    [profiles, activeProfileId]
+  );
 
   const showToast = useCallback((message, type = 'success') => {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
@@ -56,29 +66,34 @@ function App() {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
+  // Persist workspace theme
   useEffect(() => {
+    document.documentElement.setAttribute('data-theme', workspaceTheme);
     try {
-      localStorage.setItem('minimalist_cv_layout', template);
-    } catch { /* ignore quota errors */ }
-  }, [template]);
+      localStorage.setItem('cv_studio_theme_mode', workspaceTheme);
+    } catch { /* ignore */ }
+  }, [workspaceTheme]);
 
+  // Persist profiles & active id
   useEffect(() => {
     try {
-      localStorage.setItem('minimalist_cv_theme', themeColor);
+      localStorage.setItem(PROFILES_STORAGE_KEY, JSON.stringify(profiles));
+      localStorage.setItem(ACTIVE_PROFILE_KEY, activeProfileId);
     } catch { /* ignore quota errors */ }
-  }, [themeColor]);
+  }, [profiles, activeProfileId]);
 
-  useEffect(() => {
-    try {
-      localStorage.setItem('minimalist_cv_font', font);
-    } catch { /* ignore quota errors */ }
-  }, [font]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem('minimalist_cv_data', JSON.stringify(cvData));
-    } catch { /* ignore quota errors */ }
-  }, [cvData]);
+  const updateActiveProfile = useCallback(
+    (updater) => {
+      setProfiles((prev) =>
+        prev.map((p) => {
+          if (p.id !== activeProfile.id) return p;
+          const next = typeof updater === 'function' ? updater(p) : { ...p, ...updater };
+          return { ...next, updatedAt: Date.now() };
+        })
+      );
+    },
+    [activeProfile.id]
+  );
 
   const handleIntroFinish = useCallback(() => {
     try {
@@ -87,23 +102,108 @@ function App() {
     setIsLoading(false);
   }, []);
 
+  // Track picker selection handler
+  const handleSelectTrack = (trackId, { useSample, customName } = {}) => {
+    const track = getTrackConfig(trackId);
+    const { mode } = trackPickerState;
+
+    if (mode === 'create') {
+      const created = createProfileFromTrack(trackId, { useSample, customName });
+      setProfiles((prev) => [created, ...prev]);
+      setActiveProfileId(created.id);
+      showToast(`Created "${created.name}" (${track.name} track).`);
+    } else {
+      // 'onboarding' or 'switch': adapt current active CV to selected track
+      updateActiveProfile((prev) => {
+        const nextData = useSample
+          ? normalizeCVData(JSON.parse(JSON.stringify(track.sampleData)))
+          : {
+              ...prev.data,
+              personal: {
+                ...prev.data.personal,
+                showPhoto: track.defaultShowPhoto
+              }
+            };
+        return {
+          ...prev,
+          name: mode === 'onboarding' ? customName || `${track.shortName} CV` : prev.name,
+          trackId: track.id,
+          template: track.defaultTemplate,
+          themeColor: track.defaultColor,
+          font: track.defaultFont,
+          sectionOrder: [...track.defaultSectionOrder],
+          hiddenSections: [...track.defaultHiddenSections],
+          data: nextData
+        };
+      });
+      showToast(`Switched to ${track.name} track!`);
+    }
+
+    setTrackPickerState({ isOpen: false, mode: 'switch' });
+  };
+
+  // Multi-CV Manager handlers
+  const handleRenameProfile = (id, newName) => {
+    const trimmed = newName.trim();
+    if (!trimmed) return;
+    setProfiles((prev) => prev.map((p) => (p.id === id ? { ...p, name: trimmed, updatedAt: Date.now() } : p)));
+    showToast('CV renamed.', 'info');
+  };
+
+  const handleDuplicateProfile = (id) => {
+    const source = profiles.find((p) => p.id === id);
+    if (!source) return;
+    const copy = {
+      ...JSON.parse(JSON.stringify(source)),
+      id: `cv-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      name: `${source.name} (Copy)`,
+      updatedAt: Date.now()
+    };
+    setProfiles((prev) => [copy, ...prev]);
+    setActiveProfileId(copy.id);
+    showToast(`Duplicated "${source.name}".`);
+  };
+
+  const handleDeleteProfile = (id) => {
+    if (profiles.length <= 1) {
+      showToast('You need to keep at least one CV profile.', 'error');
+      return;
+    }
+    const remaining = profiles.filter((p) => p.id !== id);
+    setProfiles(remaining);
+    if (activeProfileId === id) {
+      setActiveProfileId(remaining[0].id);
+    }
+    showToast('CV deleted.', 'info');
+  };
+
   const handleLoadSample = () => {
-    setCvData(initialCVData);
-    showToast('Sample CV loaded into editor.', 'info');
+    const track = getTrackConfig(activeProfile.trackId);
+    updateActiveProfile({
+      data: normalizeCVData(JSON.parse(JSON.stringify(track.sampleData))),
+      sectionOrder: [...track.defaultSectionOrder],
+      hiddenSections: [...track.defaultHiddenSections]
+    });
+    showToast(`Loaded ${track.name} sample data.`, 'info');
   };
 
   const handleConfirmReset = () => {
-    setCvData(emptyCVData);
-    try {
-      localStorage.removeItem('minimalist_cv_data');
-    } catch { /* ignore */ }
+    const track = getTrackConfig(activeProfile.trackId);
+    updateActiveProfile({
+      data: normalizeCVData({
+        ...emptyCVData,
+        personal: { ...emptyCVData.personal, showPhoto: track.defaultShowPhoto }
+      })
+    });
     setIsResetModalOpen(false);
-    showToast('All fields cleared.', 'info');
+    showToast('All fields cleared for this CV.', 'info');
   };
 
   const handlePrint = () => {
     const previousTitle = document.title;
-    const cleanName = (cvData.personal.fullName || 'CV').trim().replace(/[^\w\s-]/g, '');
+    const cleanName = (activeProfile.data.personal.fullName || activeProfile.name || 'CV')
+      .trim()
+      .replace(/[^\w\s-]/g, '');
     document.title = `${cleanName || 'CV'} - Resume`;
     window.print();
     setTimeout(() => {
@@ -112,19 +212,32 @@ function App() {
   };
 
   const handleExportJSON = () => {
-    const jsonString = JSON.stringify(cvData, null, 2);
-    const blob = new Blob([jsonString], { type: 'application/json' });
+    const payload = {
+      version: 2,
+      profile: {
+        name: activeProfile.name,
+        trackId: activeProfile.trackId,
+        template: activeProfile.template,
+        themeColor: activeProfile.themeColor,
+        font: activeProfile.font,
+        density: activeProfile.density || 'normal',
+        sectionOrder: activeProfile.sectionOrder,
+        hiddenSections: activeProfile.hiddenSections
+      },
+      ...activeProfile.data
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
-    const downloadAnchor = document.createElement('a');
-    const slug = (cvData.personal.fullName || 'cv_backup')
+    const anchor = document.createElement('a');
+    const slug = (activeProfile.data.personal.fullName || activeProfile.name || 'cv_backup')
       .trim()
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '_');
-    downloadAnchor.href = url;
-    downloadAnchor.download = `${slug}_cv_backup.json`;
-    document.body.appendChild(downloadAnchor);
-    downloadAnchor.click();
-    downloadAnchor.remove();
+    anchor.href = url;
+    anchor.download = `${slug}_cv_backup.json`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
     URL.revokeObjectURL(url);
     showToast('CV backup exported as JSON.');
   };
@@ -138,7 +251,18 @@ function App() {
       try {
         const parsed = JSON.parse(event.target.result);
         if (parsed && typeof parsed === 'object') {
-          setCvData(normalizeCVData(parsed));
+          const importedMeta = parsed.profile || {};
+          updateActiveProfile((prev) => ({
+            ...prev,
+            trackId: importedMeta.trackId || prev.trackId,
+            template: importedMeta.template || prev.template,
+            themeColor: importedMeta.themeColor || prev.themeColor,
+            font: importedMeta.font || prev.font,
+            density: importedMeta.density || prev.density || 'normal',
+            sectionOrder: Array.isArray(importedMeta.sectionOrder) ? importedMeta.sectionOrder : prev.sectionOrder,
+            hiddenSections: Array.isArray(importedMeta.hiddenSections) ? importedMeta.hiddenSections : prev.hiddenSections,
+            data: normalizeCVData(parsed)
+          }));
           showToast('CV data imported successfully!');
         } else {
           showToast('Invalid JSON structure.', 'error');
@@ -156,22 +280,36 @@ function App() {
       {isLoading && <IntroLoader onFinish={handleIntroFinish} />}
 
       <Navbar
+        activeProfile={activeProfile}
+        profilesCount={profiles.length}
+        onOpenCVManager={() => setIsCVManagerOpen(true)}
+        onOpenTrackPicker={() => setTrackPickerState({ isOpen: true, mode: 'switch' })}
         onLoadSample={handleLoadSample}
         onReset={() => setIsResetModalOpen(true)}
         onPrint={handlePrint}
         onExportJSON={handleExportJSON}
         onImportJSON={handleImportJSON}
-        currentColor={themeColor}
-        onColorChange={setThemeColor}
-        template={template}
-        onTemplateChange={setTemplate}
-        font={font}
-        onFontChange={setFont}
+        currentColor={activeProfile.themeColor}
+        onColorChange={(themeColor) => updateActiveProfile({ themeColor })}
+        template={activeProfile.template}
+        onTemplateChange={(template) => updateActiveProfile({ template })}
+        font={activeProfile.font}
+        onFontChange={(font) => updateActiveProfile({ font })}
+        density={activeProfile.density || 'normal'}
+        onDensityChange={(density) => updateActiveProfile({ density })}
+        workspaceTheme={workspaceTheme}
+        onToggleWorkspaceTheme={() => setWorkspaceTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
       />
 
       <main className={`main-workspace show-${mobileTab}`}>
-        <Editor data={cvData} onChange={setCvData} />
-        <Preview data={cvData} themeColor={themeColor} template={template} font={font} />
+        <Editor
+          profile={activeProfile}
+          onChangeData={(data) => updateActiveProfile({ data })}
+          onChangeHiddenSections={(hiddenSections) => updateActiveProfile({ hiddenSections })}
+          onOpenTrackPicker={() => setTrackPickerState({ isOpen: true, mode: 'switch' })}
+          onNotify={showToast}
+        />
+        <Preview profile={activeProfile} />
       </main>
 
       {/* Mobile Bottom Tab Switcher */}
@@ -198,12 +336,38 @@ function App() {
 
       <ConfirmModal
         isOpen={isResetModalOpen}
-        title="Clear all CV fields?"
-        message="This will remove all personal details, experience, education, skills, and projects from the editor and local storage."
+        title="Clear all fields in this CV?"
+        message={`This will clear all personal details, experience, education, and sections inside "${activeProfile.name}". Your other saved CVs will not be affected.`}
         confirmLabel="Clear Everything"
         cancelLabel="Keep Editing"
         onConfirm={handleConfirmReset}
         onCancel={() => setIsResetModalOpen(false)}
+      />
+
+      <TrackPickerModal
+        isOpen={!isLoading && trackPickerState.isOpen}
+        mode={trackPickerState.mode}
+        currentTrackId={activeProfile.trackId}
+        onSelect={handleSelectTrack}
+        onClose={() => setTrackPickerState({ isOpen: false, mode: 'switch' })}
+      />
+
+      <CVManagerModal
+        isOpen={isCVManagerOpen}
+        profiles={profiles}
+        activeProfileId={activeProfile.id}
+        onSelect={(id) => {
+          setActiveProfileId(id);
+          setIsCVManagerOpen(false);
+        }}
+        onCreateNew={() => {
+          setIsCVManagerOpen(false);
+          setTrackPickerState({ isOpen: true, mode: 'create' });
+        }}
+        onRename={handleRenameProfile}
+        onDuplicate={handleDuplicateProfile}
+        onDelete={handleDeleteProfile}
+        onClose={() => setIsCVManagerOpen(false)}
       />
     </div>
   );
