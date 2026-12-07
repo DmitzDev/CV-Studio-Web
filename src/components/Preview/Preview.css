@@ -92,7 +92,7 @@
   background: #ffffff;
   color: var(--paper-text);
   box-shadow: var(--shadow-paper);
-  padding: 20mm 18mm;
+  padding: 14mm 15mm;
   box-sizing: border-box;
   position: relative;
 }
@@ -192,8 +192,8 @@
 /* CV Header */
 .cv-header {
   border-bottom: 2px solid var(--paper-text);
-  padding-bottom: 1.1rem;
-  margin-bottom: 1.3rem;
+  padding-bottom: 0.85rem;
+  margin-bottom: 1rem;
 }
 
 .cv-header-row {
@@ -315,7 +315,7 @@
 }
 
 .cv-block {
-  margin-bottom: 1.3rem;
+  margin-bottom: 1rem;
 }
 
 .cv-block:last-child {
@@ -323,14 +323,14 @@
 }
 
 .cv-section-heading {
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--paper-text);
   border-bottom: 1px solid var(--paper-border);
-  padding-bottom: 0.3rem;
-  margin-bottom: 0.68rem;
+  padding-bottom: 0.25rem;
+  margin-bottom: 0.55rem;
   break-after: avoid;
 }
 
@@ -343,7 +343,7 @@
 .cv-list {
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
+  gap: 0.68rem;
 }
 
 .cv-list-compact {
@@ -630,14 +630,25 @@
   .cv-sheet {
     box-shadow: none !important;
     border: none !important;
-    margin: 0 auto !important;
+    margin: 0 !important;
     width: 100% !important;
     min-height: auto !important;
     transform: none !important;
-    padding: 14mm 15mm !important;
+    padding: 0 !important;
   }
 
   .cv-sheet.cv-template-executive {
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  .cv-header-executive {
+    padding: 10mm 12mm !important;
+    border-radius: 6px;
+    margin-bottom: 1rem !important;
+  }
+
+  .cv-executive-body {
     padding: 0 !important;
   }
 }
