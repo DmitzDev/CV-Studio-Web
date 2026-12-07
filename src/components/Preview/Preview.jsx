@@ -106,11 +106,11 @@ function Preview({ profile }) {
     const [fitScale, setFitScale] = useState(1);
     const [sheetHeight, setSheetHeight] = useState(1123);
     const [isMobile, setIsMobile] = useState(() =>
-        typeof window !== 'undefined' ? window.innerWidth <= 860 : false
+        typeof window !== 'undefined' ? window.innerWidth <= 900 : false
     );
 
     useEffect(() => {
-        const handleResize = () => setIsMobile(window.innerWidth <= 860);
+        const handleResize = () => setIsMobile(window.innerWidth <= 900);
         window.addEventListener('resize', handleResize);
         return () => window.removeEventListener('resize', handleResize);
     }, []);
