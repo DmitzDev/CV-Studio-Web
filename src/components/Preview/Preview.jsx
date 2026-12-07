@@ -366,14 +366,17 @@ function Preview({ profile }) {
                         <h2 className="cv-section-heading" style={sectionHeadingStyle}>
                             Certifications &amp; Licenses
                         </h2>
-                        <div className="cv-list cv-list-compact">
+                        <div className="cv-cert-list">
                             {certifications.map((cert) => (
-                                <div key={cert.id} className="cv-item">
-                                    <div className="cv-item-header">
-                                        <span className="cv-item-title">{cert.name}</span>
-                                        {cert.date && <span className="cv-item-date">{cert.date}</span>}
-                                    </div>
-                                    {cert.issuer && <div className="cv-item-subtitle">{cert.issuer}</div>}
+                                <div key={cert.id} className="cv-cert-row">
+                                    <span className="cv-cert-name">{cert.name}</span>
+                                    {(cert.issuer || cert.date) && (
+                                        <span className="cv-cert-meta">
+                                            {cert.issuer && <span>{cert.issuer}</span>}
+                                            {cert.issuer && cert.date && <span className="cv-cert-sep">•</span>}
+                                            {cert.date && <span className="cv-cert-date">{cert.date}</span>}
+                                        </span>
+                                    )}
                                 </div>
                             ))}
                         </div>

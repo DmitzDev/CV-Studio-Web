@@ -466,6 +466,58 @@
   line-height: 1.4;
 }
 
+/* Certifications & Licenses */
+.cv-cert-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+
+.cv-cert-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.5rem;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  break-inside: avoid;
+}
+
+.cv-cert-name {
+  font-weight: 600;
+  color: var(--paper-text);
+}
+
+.cv-cert-meta {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  color: var(--paper-muted);
+}
+
+.cv-cert-sep {
+  opacity: 0.6;
+}
+
+.cv-cert-date {
+  font-weight: 500;
+}
+
+.cv-sidebar .cv-cert-list {
+  gap: 0.55rem;
+}
+
+.cv-sidebar .cv-cert-row {
+  flex-direction: column;
+  gap: 0.05rem;
+  font-size: 0.8rem;
+}
+
+.cv-sidebar .cv-cert-meta {
+  font-size: 0.74rem;
+}
+
 .cv-languages-list {
   display: flex;
   flex-wrap: wrap;
