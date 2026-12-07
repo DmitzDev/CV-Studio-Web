@@ -333,7 +333,7 @@
   margin: 0.2rem 0.3rem;
 }
 
-@media (max-width: 900px) {
+@media screen and (max-width: 900px) {
   .app-header {
     height: 54px;
     padding: 0 0.75rem;
@@ -382,7 +382,7 @@
   }
 }
 
-@media (max-width: 440px) {
+@media screen and (max-width: 440px) {
   .btn-nav-trigger .btn-text {
     display: none;
   }

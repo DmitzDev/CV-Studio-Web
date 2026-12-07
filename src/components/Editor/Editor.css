@@ -375,7 +375,7 @@ textarea.form-control {
   color: #ef4444;
 }
 
-@media (max-width: 900px) {
+@media screen and (max-width: 900px) {
   .main-workspace.show-edit .editor-panel {
     display: block;
     width: 100%;

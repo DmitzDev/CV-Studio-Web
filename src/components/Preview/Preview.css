@@ -525,7 +525,7 @@
   gap: 0.35rem;
 }
 
-@media (max-width: 900px) {
+@media screen and (max-width: 900px) {
   .main-workspace.show-edit .preview-panel {
     display: none !important;
   }
@@ -610,8 +610,10 @@
     display: none !important;
   }
 
+  .main-workspace .preview-panel,
   .preview-panel {
     background: #ffffff !important;
+    background-image: none !important;
     padding: 0 !important;
     margin: 0 !important;
     height: auto !important;

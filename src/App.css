@@ -21,7 +21,7 @@
   display: none;
 }
 
-@media (max-width: 900px) {
+@media screen and (max-width: 900px) {
   .main-workspace {
     position: relative;
     display: block;
@@ -81,7 +81,9 @@
     -webkit-print-color-adjust: exact !important;
   }
 
+  html,
   body,
+  #root,
   .app-container,
   .main-workspace {
     background: #ffffff !important;
