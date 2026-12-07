@@ -6,6 +6,7 @@ export const ALL_SECTIONS = [
     'skills',
     'certifications',
     'languages',
+    'custom',
     'references'
 ];
 
@@ -17,6 +18,7 @@ export const SECTION_META = {
     skills: { label: 'Skills & Competencies' },
     certifications: { label: 'Certifications & Licenses' },
     languages: { label: 'Languages' },
+    custom: { label: 'Custom Section' },
     references: { label: 'Character References' }
 };
 
@@ -60,7 +62,9 @@ export const CAREER_TRACKS = {
                 email: 'alex.rivera@example.com',
                 phone: '+63 912 345 6789',
                 location: 'Manila, Philippines',
-                website: 'https://github.com/alexrivera',
+                website: 'https://alexrivera.dev',
+                linkedin: 'https://linkedin.com/in/alexrivera',
+                github: 'https://github.com/alexrivera',
                 summary: 'Frontend engineer with 4+ years of experience building accessible, high-performance React and TypeScript web applications. Skilled in design systems, state architecture, and optimizing Core Web Vitals.',
                 photo: '',
                 showPhoto: false
@@ -160,7 +164,9 @@ export const CAREER_TRACKS = {
                 email: 'camille.santos@example.com',
                 phone: '+63 917 884 2210',
                 location: 'Makati City, Philippines',
-                website: 'https://linkedin.com/in/camillesantos',
+                website: '',
+                linkedin: 'https://linkedin.com/in/camillesantos',
+                github: '',
                 summary: 'Results-oriented Operations Manager with 6+ years of experience driving SLA compliance, process optimization, and client retention across enterprise accounts. Proven ability to lead teams of 25+ specialists.',
                 photo: '',
                 showPhoto: false

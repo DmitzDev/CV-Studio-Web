@@ -12,6 +12,8 @@ export const emptyCVData = {
         phone: '',
         location: '',
         website: '',
+        linkedin: '',
+        github: '',
         summary: '',
         photo: '',
         showPhoto: false
@@ -22,11 +24,16 @@ export const emptyCVData = {
     projects: [],
     certifications: [],
     languages: [],
+    customSection: {
+        title: 'Awards & Organizations',
+        items: []
+    },
     references: []
 };
 
 export function normalizeCVData(raw) {
     const data = raw && typeof raw === 'object' ? raw : {};
+    const rawCustom = data.customSection && typeof data.customSection === 'object' ? data.customSection : {};
     return {
         personal: { ...emptyCVData.personal, ...(data.personal || {}) },
         experience: Array.isArray(data.experience) ? data.experience : [],
@@ -35,6 +42,10 @@ export function normalizeCVData(raw) {
         projects: Array.isArray(data.projects) ? data.projects : [],
         certifications: Array.isArray(data.certifications) ? data.certifications : [],
         languages: Array.isArray(data.languages) ? data.languages : [],
+        customSection: {
+            title: typeof rawCustom.title === 'string' && rawCustom.title.trim() ? rawCustom.title : 'Awards & Organizations',
+            items: Array.isArray(rawCustom.items) ? rawCustom.items : []
+        },
         references: Array.isArray(data.references) ? data.references : []
     };
 }
@@ -65,7 +76,8 @@ export function createProfileFromTrack(trackId, { useSample = true, customName }
         template: track.defaultTemplate,
         themeColor: track.defaultColor,
         font: track.defaultFont,
-        sectionOrder: [...track.defaultSectionOrder],
+        density: 'normal',
+        sectionOrder: normalizeSectionOrder(track.defaultSectionOrder),
         hiddenSections: [...track.defaultHiddenSections],
         updatedAt: Date.now(),
         data: baseData
@@ -87,6 +99,7 @@ export function loadInitialProfiles() {
                         template: p.template || track.defaultTemplate,
                         themeColor: p.themeColor || track.defaultColor,
                         font: p.font || track.defaultFont,
+                        density: p.density || 'normal',
                         sectionOrder: normalizeSectionOrder(p.sectionOrder || track.defaultSectionOrder),
                         hiddenSections: Array.isArray(p.hiddenSections) ? p.hiddenSections : [...track.defaultHiddenSections],
                         updatedAt: p.updatedAt || Date.now(),

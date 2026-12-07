@@ -34,6 +34,8 @@ function Navbar({
     onTemplateChange,
     font,
     onFontChange,
+    density = 'normal',
+    onDensityChange,
     workspaceTheme,
     onToggleWorkspaceTheme
 }) {
@@ -63,6 +65,12 @@ function Navbar({
         { id: 'sans', label: 'Inter' },
         { id: 'jakarta', label: 'Jakarta' },
         { id: 'serif', label: 'Serif' }
+    ];
+
+    const densities = [
+        { id: 'compact', label: 'Compact' },
+        { id: 'normal', label: 'Normal' },
+        { id: 'relaxed', label: 'Relaxed' }
     ];
 
     const isCustomColor = !colors.some((c) => c.value.toLowerCase() === currentColor.toLowerCase());
@@ -219,6 +227,22 @@ function Navbar({
                                             onClick={() => onFontChange(f.id)}
                                         >
                                             {f.label}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="popover-section">
+                                <span className="popover-label">Spacing</span>
+                                <div className="segmented-group cols-3">
+                                    {densities.map((d) => (
+                                        <button
+                                            type="button"
+                                            key={d.id}
+                                            className={`segmented-btn ${density === d.id ? 'active' : ''}`}
+                                            onClick={() => onDensityChange(d.id)}
+                                        >
+                                            {d.label}
                                         </button>
                                     ))}
                                 </div>

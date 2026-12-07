@@ -220,6 +220,7 @@ function App() {
         template: activeProfile.template,
         themeColor: activeProfile.themeColor,
         font: activeProfile.font,
+        density: activeProfile.density || 'normal',
         sectionOrder: activeProfile.sectionOrder,
         hiddenSections: activeProfile.hiddenSections
       },
@@ -257,6 +258,7 @@ function App() {
             template: importedMeta.template || prev.template,
             themeColor: importedMeta.themeColor || prev.themeColor,
             font: importedMeta.font || prev.font,
+            density: importedMeta.density || prev.density || 'normal',
             sectionOrder: Array.isArray(importedMeta.sectionOrder) ? importedMeta.sectionOrder : prev.sectionOrder,
             hiddenSections: Array.isArray(importedMeta.hiddenSections) ? importedMeta.hiddenSections : prev.hiddenSections,
             data: normalizeCVData(parsed)
@@ -293,6 +295,8 @@ function App() {
         onTemplateChange={(template) => updateActiveProfile({ template })}
         font={activeProfile.font}
         onFontChange={(font) => updateActiveProfile({ font })}
+        density={activeProfile.density || 'normal'}
+        onDensityChange={(density) => updateActiveProfile({ density })}
         workspaceTheme={workspaceTheme}
         onToggleWorkspaceTheme={() => setWorkspaceTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
       />

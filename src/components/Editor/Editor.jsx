@@ -19,6 +19,7 @@ import {
     EyeOff,
     Camera,
     ArrowLeftRight,
+    Layers,
     X
 } from 'lucide-react';
 import { getTrackConfig } from '../../data/careerTracks';
@@ -150,6 +151,7 @@ function Editor({
         projects = [],
         certifications = [],
         languages = [],
+        customSection = { title: 'Awards & Organizations', items: [] },
         references = []
     } = data;
 
@@ -164,6 +166,7 @@ function Editor({
         projects: true,
         certifications: false,
         languages: false,
+        custom: false,
         references: false
     });
 
@@ -286,6 +289,64 @@ function Editor({
         onChangeData({
             ...data,
             skills: skills.filter((s) => s !== skillToRemove)
+        });
+    };
+
+    // Custom Section Handlers
+    const handleCustomTitleChange = (title) => {
+        onChangeData({
+            ...data,
+            customSection: { ...customSection, title }
+        });
+    };
+
+    const handleAddCustomItem = () => {
+        const newItem = {
+            id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            title: '',
+            subtitle: '',
+            date: '',
+            description: ''
+        };
+        onChangeData({
+            ...data,
+            customSection: {
+                ...customSection,
+                items: [...(customSection.items || []), newItem]
+            }
+        });
+    };
+
+    const handleUpdateCustomItem = (id, field, value) => {
+        onChangeData({
+            ...data,
+            customSection: {
+                ...customSection,
+                items: (customSection.items || []).map((item) =>
+                    item.id === id ? { ...item, [field]: value } : item
+                )
+            }
+        });
+    };
+
+    const handleRemoveCustomItem = (id) => {
+        onChangeData({
+            ...data,
+            customSection: {
+                ...customSection,
+                items: (customSection.items || []).filter((item) => item.id !== id)
+            }
+        });
+    };
+
+    const handleMoveCustomItem = (index, direction) => {
+        const list = [...(customSection.items || [])];
+        const target = index + direction;
+        if (target < 0 || target >= list.length) return;
+        [list[index], list[target]] = [list[target], list[index]];
+        onChangeData({
+            ...data,
+            customSection: { ...customSection, items: list }
         });
     };
 
@@ -738,6 +799,93 @@ function Editor({
                     </EditorSection>
                 );
 
+            case 'custom':
+                return (
+                    <EditorSection
+                        key="custom"
+                        title={customSection.title || 'Custom Section'}
+                        icon={Layers}
+                        count={(customSection.items || []).length}
+                        {...commonProps}
+                        onAdd={handleAddCustomItem}
+                    >
+                        <div className="form-group" style={{ marginBottom: '0.85rem' }}>
+                            <label htmlFor="cv-custom-title">Section Heading</label>
+                            <input
+                                id="cv-custom-title"
+                                type="text"
+                                className="form-control"
+                                placeholder="e.g. Seminars & Trainings, Awards, Organizations"
+                                value={customSection.title}
+                                onChange={(e) => handleCustomTitleChange(e.target.value)}
+                            />
+                        </div>
+
+                        {(customSection.items || []).length === 0 ? (
+                            <p className="empty-section-hint">
+                                Add seminars, awards, organizations, or volunteer work.
+                            </p>
+                        ) : (
+                            (customSection.items || []).map((item, idx) => (
+                                <div key={item.id} className="editor-item-card">
+                                    <ItemCardActions
+                                        index={idx}
+                                        total={customSection.items.length}
+                                        itemLabel="entry"
+                                        onMoveUp={() => handleMoveCustomItem(idx, -1)}
+                                        onMoveDown={() => handleMoveCustomItem(idx, 1)}
+                                        onRemove={() => handleRemoveCustomItem(item.id)}
+                                    />
+                                    <div className="input-grid">
+                                        <div className="form-group">
+                                            <label>Title / Role</label>
+                                            <input
+                                                type="text"
+                                                className="form-control"
+                                                placeholder="e.g. Best Thesis Award / Club Officer"
+                                                value={item.title}
+                                                onChange={(e) => handleUpdateCustomItem(item.id, 'title', e.target.value)}
+                                            />
+                                        </div>
+                                        <div className="form-group">
+                                            <label>Date / Year</label>
+                                            <input
+                                                type="text"
+                                                className="form-control"
+                                                placeholder="e.g. 2024"
+                                                value={item.date}
+                                                onChange={(e) => handleUpdateCustomItem(item.id, 'date', e.target.value)}
+                                            />
+                                        </div>
+                                        <div className="form-group input-full">
+                                            <label>Organization / Subtitle</label>
+                                            <input
+                                                type="text"
+                                                className="form-control"
+                                                placeholder="e.g. Junior Philippine Computer Society"
+                                                value={item.subtitle}
+                                                onChange={(e) => handleUpdateCustomItem(item.id, 'subtitle', e.target.value)}
+                                            />
+                                        </div>
+                                        <div className="form-group input-full">
+                                            <label>
+                                                Details <span className="label-hint">(optional, &quot;- &quot; for bullets)</span>
+                                            </label>
+                                            <textarea
+                                                className="form-control"
+                                                rows={2}
+                                                placeholder="- Organized annual tech seminar..."
+                                                value={item.description}
+                                                onChange={(e) => handleUpdateCustomItem(item.id, 'description', e.target.value)}
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                            ))
+                        )}
+                    </EditorSection>
+                );
+
             case 'references':
                 return (
                     <EditorSection
@@ -954,7 +1102,7 @@ function Editor({
                     </div>
 
                     <div className="form-group">
-                        <label htmlFor="cv-website">Website / LinkedIn / Portfolio</label>
+                        <label htmlFor="cv-website">Website / Portfolio</label>
                         <input
                             id="cv-website"
                             type="text"
@@ -963,6 +1111,32 @@ function Editor({
                             value={personal.website}
                             onChange={handlePersonalChange}
                             placeholder={ph.website}
+                        />
+                    </div>
+
+                    <div className="form-group">
+                        <label htmlFor="cv-linkedin">LinkedIn (Optional)</label>
+                        <input
+                            id="cv-linkedin"
+                            type="text"
+                            name="linkedin"
+                            className="form-control"
+                            value={personal.linkedin || ''}
+                            onChange={handlePersonalChange}
+                            placeholder="https://linkedin.com/in/username"
+                        />
+                    </div>
+
+                    <div className="form-group">
+                        <label htmlFor="cv-github">GitHub (Optional)</label>
+                        <input
+                            id="cv-github"
+                            type="text"
+                            name="github"
+                            className="form-control"
+                            value={personal.github || ''}
+                            onChange={handlePersonalChange}
+                            placeholder="https://github.com/username"
                         />
                     </div>
                 </div>

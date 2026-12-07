@@ -91,6 +91,94 @@
   box-shadow: var(--shadow-paper);
   padding: 20mm 18mm;
   box-sizing: border-box;
+  position: relative;
+}
+
+/* Page 1 Cutoff Guide (Desktop Preview Only) */
+.cv-page-break-guide {
+  position: absolute;
+  top: 297mm;
+  left: 0;
+  right: 0;
+  border-top: 1.5px dashed #f59e0b;
+  pointer-events: none;
+  z-index: 10;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.cv-page-break-guide span {
+  font-family: var(--font-family);
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: #b45309;
+  background: #fef3c7;
+  border: 1px solid #fcd34d;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  transform: translateY(-50%);
+  margin-right: 0.75rem;
+}
+
+/* CV Spacing / Density Modes */
+.cv-sheet.cv-density-compact {
+  padding: 13mm 15mm;
+}
+
+.cv-sheet.cv-density-compact .cv-header {
+  padding-bottom: 0.75rem;
+  margin-bottom: 0.9rem;
+}
+
+.cv-sheet.cv-density-compact .cv-header-executive {
+  padding: 11mm 15mm 9mm;
+}
+
+.cv-sheet.cv-density-compact .cv-executive-body {
+  padding: 9mm 15mm 13mm;
+}
+
+.cv-sheet.cv-density-compact .cv-name {
+  font-size: 1.75rem;
+}
+
+.cv-sheet.cv-density-compact .cv-block {
+  margin-bottom: 0.85rem;
+}
+
+.cv-sheet.cv-density-compact .cv-section-heading {
+  margin-bottom: 0.45rem;
+  padding-bottom: 0.2rem;
+  font-size: 0.76rem;
+}
+
+.cv-sheet.cv-density-compact .cv-list {
+  gap: 0.55rem;
+}
+
+.cv-sheet.cv-density-compact .cv-summary-text,
+.cv-sheet.cv-density-compact .cv-item-desc,
+.cv-sheet.cv-density-compact .cv-bullet-list {
+  font-size: 0.79rem;
+  line-height: 1.4;
+}
+
+.cv-sheet.cv-density-relaxed {
+  padding: 24mm 21mm;
+}
+
+.cv-sheet.cv-density-relaxed .cv-block {
+  margin-bottom: 1.65rem;
+}
+
+.cv-sheet.cv-density-relaxed .cv-list {
+  gap: 1.1rem;
+}
+
+.cv-sheet.cv-density-relaxed .cv-summary-text,
+.cv-sheet.cv-density-relaxed .cv-item-desc,
+.cv-sheet.cv-density-relaxed .cv-bullet-list {
+  line-height: 1.65;
 }
 
 .cv-sheet.cv-template-executive {
@@ -514,7 +602,8 @@
 }
 
 @media print {
-  .preview-toolbar {
+  .preview-toolbar,
+  .cv-page-break-guide {
     display: none !important;
   }
 
