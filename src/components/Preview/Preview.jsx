@@ -368,7 +368,7 @@ function Preview({ profile }) {
                                                     className="cv-project-link"
                                                     style={{ color: themeColor }}
                                                 >
-                                                    View ↗
+                                                    {item.link.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '')}
                                                 </a>
                                             )}
                                         </div>
