@@ -18,9 +18,9 @@ import {
     Eye,
     EyeOff,
     Camera,
+    ArrowLeftRight,
     X
 } from 'lucide-react';
-import ATSPanel from '../ATSPanel/ATSPanel';
 import { getTrackConfig } from '../../data/careerTracks';
 import { compressProfilePhoto } from '../../utils/imageCompressor';
 import './Editor.css';
@@ -31,13 +31,8 @@ function EditorSection({
     count,
     isOpen,
     isHidden,
-    canReorder,
-    isFirst,
-    isLast,
     onToggle,
     onToggleVisibility,
-    onMoveSectionUp,
-    onMoveSectionDown,
     onAdd,
     addLabel = 'Add',
     children
@@ -63,30 +58,6 @@ function EditorSection({
                 </button>
 
                 <div className="section-controls">
-                    {canReorder && (
-                        <>
-                            <button
-                                type="button"
-                                className="btn-icon-subtle"
-                                onClick={onMoveSectionUp}
-                                disabled={isFirst}
-                                title={`Move ${title} section up`}
-                                aria-label={`Move ${title} section up`}
-                            >
-                                <ArrowUp size={13} />
-                            </button>
-                            <button
-                                type="button"
-                                className="btn-icon-subtle"
-                                onClick={onMoveSectionDown}
-                                disabled={isLast}
-                                title={`Move ${title} section down`}
-                                aria-label={`Move ${title} section down`}
-                            >
-                                <ArrowDown size={13} />
-                            </button>
-                        </>
-                    )}
                     {onToggleVisibility && (
                         <button
                             type="button"
@@ -121,28 +92,31 @@ function EditorSection({
 function ItemCardActions({ index, total, onMoveUp, onMoveDown, onRemove, itemLabel }) {
     return (
         <div className="item-card-actions">
-            <span className="item-card-index">#{index + 1}</span>
             <div className="item-card-btns">
-                <button
-                    type="button"
-                    className="btn-icon-subtle"
-                    onClick={onMoveUp}
-                    disabled={index === 0}
-                    title={`Move ${itemLabel} up`}
-                    aria-label={`Move ${itemLabel} up`}
-                >
-                    <ArrowUp size={13} />
-                </button>
-                <button
-                    type="button"
-                    className="btn-icon-subtle"
-                    onClick={onMoveDown}
-                    disabled={index === total - 1}
-                    title={`Move ${itemLabel} down`}
-                    aria-label={`Move ${itemLabel} down`}
-                >
-                    <ArrowDown size={13} />
-                </button>
+                {total > 1 && (
+                    <>
+                        <button
+                            type="button"
+                            className="btn-icon-subtle"
+                            onClick={onMoveUp}
+                            disabled={index === 0}
+                            title={`Move ${itemLabel} up`}
+                            aria-label={`Move ${itemLabel} up`}
+                        >
+                            <ArrowUp size={13} />
+                        </button>
+                        <button
+                            type="button"
+                            className="btn-icon-subtle"
+                            onClick={onMoveDown}
+                            disabled={index === total - 1}
+                            title={`Move ${itemLabel} down`}
+                            aria-label={`Move ${itemLabel} down`}
+                        >
+                            <ArrowDown size={13} />
+                        </button>
+                    </>
+                )}
                 <button
                     type="button"
                     className="btn-danger"
@@ -160,7 +134,6 @@ function ItemCardActions({ index, total, onMoveUp, onMoveDown, onRemove, itemLab
 function Editor({
     profile,
     onChangeData,
-    onChangeSectionOrder,
     onChangeHiddenSections,
     onOpenTrackPicker,
     onNotify
@@ -206,14 +179,6 @@ function Editor({
         onChangeHiddenSections(next);
     };
 
-    const moveSection = (index, direction) => {
-        const target = index + direction;
-        if (target < 0 || target >= sectionOrder.length) return;
-        const next = [...sectionOrder];
-        [next[index], next[target]] = [next[target], next[index]];
-        onChangeSectionOrder(next);
-    };
-
     const handlePersonalChange = (e) => {
         const { name, value } = e.target;
         onChangeData({
@@ -238,7 +203,7 @@ function Editor({
                     showPhoto: true
                 }
             });
-            if (onNotify) onNotify('Profile photo updated.');
+            if (onNotify) onNotify('1x1 photo updated.');
         } catch (err) {
             if (onNotify) onNotify(err.message || 'Could not process image.', 'error');
         }
@@ -324,17 +289,12 @@ function Editor({
         });
     };
 
-    const renderDynamicSection = (sectionKey, sectionIndex) => {
+    const renderDynamicSection = (sectionKey) => {
         const commonProps = {
             isOpen: Boolean(openSections[sectionKey]),
             isHidden: hiddenSections.includes(sectionKey),
-            canReorder: true,
-            isFirst: sectionIndex === 0,
-            isLast: sectionIndex === sectionOrder.length - 1,
             onToggle: () => toggleSection(sectionKey),
-            onToggleVisibility: () => toggleSectionVisibility(sectionKey),
-            onMoveSectionUp: () => moveSection(sectionIndex, -1),
-            onMoveSectionDown: () => moveSection(sectionIndex, 1)
+            onToggleVisibility: () => toggleSectionVisibility(sectionKey)
         };
 
         switch (sectionKey) {
@@ -856,20 +816,29 @@ function Editor({
 
     return (
         <aside className="editor-panel">
-            <ATSPanel profile={profile} onOpenTrackPicker={onOpenTrackPicker} />
+            {/* Minimal Career Track Bar */}
+            <div className="editor-track-bar">
+                <span className="editor-track-badge" style={{ backgroundColor: track.defaultColor }}>
+                    {track.name}
+                </span>
+                <button type="button" className="editor-track-switch-btn" onClick={onOpenTrackPicker}>
+                    <ArrowLeftRight size={13} />
+                    <span>Switch Track</span>
+                </button>
+            </div>
 
-            {/* --- PERSONAL INFO (Pinned at top) --- */}
+            {/* --- PERSONAL INFO --- */}
             <EditorSection
                 title="Personal Information"
                 icon={User}
                 isOpen={openSections.personal}
                 onToggle={() => toggleSection('personal')}
             >
-                {/* Optional Profile Photo Box */}
+                {/* 1x1 Box Photo Upload */}
                 <div className="photo-upload-box">
-                    <div className="photo-preview-circle">
+                    <div className="photo-preview-box">
                         {personal.photo ? (
-                            <img src={personal.photo} alt="Profile preview" />
+                            <img src={personal.photo} alt="1x1 Profile" />
                         ) : (
                             <Camera size={20} />
                         )}
@@ -889,7 +858,7 @@ function Editor({
                                 onClick={() => photoInputRef.current?.click()}
                             >
                                 <Camera size={13} />
-                                <span>{personal.photo ? 'Change Photo' : 'Upload Photo'}</span>
+                                <span>{personal.photo ? 'Change 1x1 Photo' : 'Upload 1x1 Photo'}</span>
                             </button>
                             {personal.photo && (
                                 <button
@@ -915,11 +884,6 @@ function Editor({
                                 <span>Show on CV</span>
                             </label>
                         </div>
-                        {trackId === 'tech' && personal.showPhoto && (
-                            <span className="photo-ats-note">
-                                Note: Tech ATS resumes usually perform better without a photo.
-                            </span>
-                        )}
                     </div>
                 </div>
 
@@ -1004,8 +968,8 @@ function Editor({
                 </div>
             </EditorSection>
 
-            {/* --- DYNAMIC REORDERABLE & HIDEABLE SECTIONS --- */}
-            {sectionOrder.map((sectionKey, idx) => renderDynamicSection(sectionKey, idx))}
+            {/* --- DYNAMIC SECTIONS --- */}
+            {sectionOrder.map((sectionKey) => renderDynamicSection(sectionKey))}
         </aside>
     );
 }

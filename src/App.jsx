@@ -301,7 +301,6 @@ function App() {
         <Editor
           profile={activeProfile}
           onChangeData={(data) => updateActiveProfile({ data })}
-          onChangeSectionOrder={(sectionOrder) => updateActiveProfile({ sectionOrder })}
           onChangeHiddenSections={(hiddenSections) => updateActiveProfile({ hiddenSections })}
           onOpenTrackPicker={() => setTrackPickerState({ isOpen: true, mode: 'switch' })}
           onNotify={showToast}

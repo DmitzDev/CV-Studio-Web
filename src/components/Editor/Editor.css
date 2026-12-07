@@ -2,9 +2,49 @@
   width: 46%;
   height: 100%;
   overflow-y: auto;
-  padding: 1.25rem 1.5rem 3rem;
+  padding: 1.15rem 1.5rem 3rem;
   background-color: var(--bg-surface);
   border-right: 1px solid var(--border-color);
+}
+
+.editor-track-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+}
+
+.editor-track-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.16rem 0.55rem;
+  border-radius: 999px;
+  color: #ffffff;
+}
+
+.editor-track-switch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: transparent;
+  border: none;
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 0.2rem 0.45rem;
+  border-radius: 4px;
+}
+
+.editor-track-switch-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-main);
 }
 
 /* Accordion Sections */
@@ -130,12 +170,13 @@
   margin-bottom: 0.9rem;
 }
 
-.photo-preview-circle {
-  width: 54px;
-  height: 54px;
-  border-radius: 50%;
+.photo-preview-box {
+  width: 56px;
+  height: 56px;
+  aspect-ratio: 1 / 1;
+  border-radius: 4px;
   background: var(--bg-chip);
-  border: 1px solid var(--border-color);
+  border: 1.5px solid var(--border-strong);
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -144,7 +185,7 @@
   flex-shrink: 0;
 }
 
-.photo-preview-circle img {
+.photo-preview-box img {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -200,16 +241,8 @@
 .item-card-actions {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin-bottom: 0.65rem;
-  padding-bottom: 0.45rem;
-  border-bottom: 1px dashed var(--border-color);
-}
-
-.item-card-index {
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--text-light);
+  justify-content: flex-end;
+  margin-bottom: 0.55rem;
 }
 
 .item-card-btns {
