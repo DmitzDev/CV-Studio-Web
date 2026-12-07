@@ -522,28 +522,41 @@ function Preview({ profile }) {
                             <span>Page 1 ends here — try Compact spacing in Style to fit 1 page</span>
                         </div>
                     )}
-                    {renderHeader()}
-
                     {template === 'two-column' ? (
-                        <div className="cv-two-column-body">
-                            <aside className="cv-sidebar">
-                                <section className="cv-block">
-                                    <h2 className="cv-section-heading" style={sectionHeadingStyle}>
-                                        Contact
-                                    </h2>
+                        <div className="cv-two-column-shell">
+                            <aside className="cv-sidebar-rail" style={{ backgroundColor: themeColor }}>
+                                {showPhoto && (
+                                    <div className="cv-rail-photo-wrap">
+                                        <img src={personal.photo} alt={personal.fullName || 'Profile'} className="cv-photo cv-rail-photo" />
+                                    </div>
+                                )}
+
+                                <section className="cv-rail-block">
+                                    <h2 className="cv-rail-heading">Contact</h2>
                                     <div className="cv-sidebar-contacts">{renderContactItems(true)}</div>
                                 </section>
+
                                 {sidebarKeys.map((key) => renderSectionByKey(key))}
                             </aside>
 
                             <main className="cv-main-column">
+                                <header className="cv-two-col-header" style={{ borderColor: `${themeColor}30` }}>
+                                    <h1 className="cv-name" style={{ color: themeColor }}>
+                                        {personal.fullName || 'Your Full Name'}
+                                    </h1>
+                                    <p className="cv-title">{personal.jobTitle || 'Job Title / Specialization'}</p>
+                                </header>
+
                                 {mainKeys.map((key) => renderSectionByKey(key))}
                             </main>
                         </div>
                     ) : (
-                        <div className={template === 'executive' ? 'cv-executive-body' : undefined}>
-                            {visibleOrder.map((key) => renderSectionByKey(key))}
-                        </div>
+                        <>
+                            {renderHeader()}
+                            <div className={template === 'executive' ? 'cv-executive-body' : undefined}>
+                                {visibleOrder.map((key) => renderSectionByKey(key))}
+                            </div>
+                        </>
                     )}
                 </div>
             </div>
