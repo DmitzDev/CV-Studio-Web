@@ -1,8 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Mail, Phone, MapPin, Globe, ZoomIn, ZoomOut, Maximize2 } from 'lucide-react';
+import { getTrackConfig } from '../../data/careerTracks';
 import './Preview.css';
 
 const A4_WIDTH_PX = 794; // ~210mm at 96dpi
+const SIDEBAR_SECTIONS = new Set(['education', 'skills', 'languages']);
 
 function safeUrl(raw) {
     if (!raw) return '';
@@ -53,7 +55,18 @@ function renderDescription(text) {
     );
 }
 
-function Preview({ data, themeColor = '#0f172a', template = 'single', font = 'sans' }) {
+function Preview({ profile }) {
+    const {
+        data,
+        themeColor = '#0f172a',
+        template = 'single',
+        font = 'sans',
+        trackId = 'tech',
+        sectionOrder = [],
+        hiddenSections = []
+    } = profile;
+
+    const track = getTrackConfig(trackId);
     const {
         personal,
         experience = [],
@@ -61,12 +74,13 @@ function Preview({ data, themeColor = '#0f172a', template = 'single', font = 'sa
         skills = [],
         projects = [],
         certifications = [],
-        languages = []
+        languages = [],
+        references = []
     } = data;
 
     const panelRef = useRef(null);
     const sheetRef = useRef(null);
-    const [zoomMode, setZoomMode] = useState('fit'); // 'fit' or numeric scale
+    const [zoomMode, setZoomMode] = useState('fit');
     const [fitScale, setFitScale] = useState(1);
     const [sheetHeight, setSheetHeight] = useState(1123);
     const [isMobile, setIsMobile] = useState(() =>
@@ -102,7 +116,7 @@ function Preview({ data, themeColor = '#0f172a', template = 'single', font = 'sa
         });
         observer.observe(sheetRef.current);
         return () => observer.disconnect();
-    }, [data, template, font]);
+    }, [profile]);
 
     const activeScale = isMobile ? 1 : zoomMode === 'fit' ? fitScale : zoomMode;
 
@@ -112,6 +126,9 @@ function Preview({ data, themeColor = '#0f172a', template = 'single', font = 'sa
             : font === 'jakarta'
             ? "'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif"
             : "var(--font-family)";
+
+    const showPhoto = Boolean(personal.showPhoto && personal.photo);
+    const visibleOrder = sectionOrder.filter((key) => !hiddenSections.includes(key));
 
     const renderContactItems = (isSidebar = false) => {
         const items = [
@@ -148,7 +165,25 @@ function Preview({ data, themeColor = '#0f172a', template = 'single', font = 'sa
         if (template === 'executive') {
             return (
                 <header className="cv-header cv-header-executive" style={{ backgroundColor: themeColor }}>
-                    <h1 className="cv-name">{personal.fullName || 'Your Full Name'}</h1>
+                    <div className="cv-header-row">
+                        <div className="cv-header-text">
+                            <h1 className="cv-name">{personal.fullName || 'Your Full Name'}</h1>
+                            <p className="cv-title">{personal.jobTitle || 'Job Title / Specialization'}</p>
+                            <div className="cv-contact-bar">{renderContactItems()}</div>
+                        </div>
+                        {showPhoto && <img src={personal.photo} alt={personal.fullName || 'Profile'} className="cv-photo" />}
+                    </div>
+                </header>
+            );
+        }
+
+        if (template === 'minimal') {
+            return (
+                <header className="cv-header cv-header-minimal" style={{ borderColor: `${themeColor}35` }}>
+                    {showPhoto && <img src={personal.photo} alt={personal.fullName || 'Profile'} className="cv-photo" />}
+                    <h1 className="cv-name" style={{ color: themeColor }}>
+                        {personal.fullName || 'Your Full Name'}
+                    </h1>
                     <p className="cv-title">{personal.jobTitle || 'Job Title / Specialization'}</p>
                     <div className="cv-contact-bar">{renderContactItems()}</div>
                 </header>
@@ -157,14 +192,18 @@ function Preview({ data, themeColor = '#0f172a', template = 'single', font = 'sa
 
         return (
             <header className="cv-header" style={{ borderColor: themeColor }}>
-                <h1 className="cv-name" style={{ color: themeColor }}>
-                    {personal.fullName || 'Your Full Name'}
-                </h1>
-                <p className="cv-title">{personal.jobTitle || 'Job Title / Specialization'}</p>
-
-                {template === 'single' && (
-                    <div className="cv-contact-bar">{renderContactItems()}</div>
-                )}
+                <div className="cv-header-row">
+                    <div className="cv-header-text">
+                        <h1 className="cv-name" style={{ color: themeColor }}>
+                            {personal.fullName || 'Your Full Name'}
+                        </h1>
+                        <p className="cv-title">{personal.jobTitle || 'Job Title / Specialization'}</p>
+                        {template === 'single' && (
+                            <div className="cv-contact-bar">{renderContactItems()}</div>
+                        )}
+                    </div>
+                    {showPhoto && <img src={personal.photo} alt={personal.fullName || 'Profile'} className="cv-photo" />}
+                </div>
             </header>
         );
     };
@@ -174,177 +213,208 @@ function Preview({ data, themeColor = '#0f172a', template = 'single', font = 'sa
         borderColor: `${themeColor}30`
     };
 
-    const renderProfile = () =>
-        personal.summary && (
-            <section className="cv-block">
-                <h2 className="cv-section-heading" style={sectionHeadingStyle}>
-                    Professional Profile
-                </h2>
-                <p className="cv-summary-text">{personal.summary}</p>
-            </section>
-        );
+    const renderSectionByKey = (key) => {
+        switch (key) {
+            case 'summary':
+                return personal.summary ? (
+                    <section key="summary" className="cv-block">
+                        <h2 className="cv-section-heading" style={sectionHeadingStyle}>
+                            Professional Profile
+                        </h2>
+                        <p className="cv-summary-text">{personal.summary}</p>
+                    </section>
+                ) : null;
 
-    const renderExperience = () =>
-        experience.length > 0 && (
-            <section className="cv-block">
-                <h2 className="cv-section-heading" style={sectionHeadingStyle}>
-                    Work Experience
-                </h2>
-                <div className="cv-list">
-                    {experience.map((item) => (
-                        <div key={item.id} className="cv-item">
-                            <div className="cv-item-header">
-                                <span className="cv-item-title">{item.role || 'Untitled Role'}</span>
-                                {(item.startDate || item.endDate) && (
-                                    <span className="cv-item-date">
-                                        {item.startDate}
-                                        {item.startDate && item.endDate ? ' – ' : ''}
-                                        {item.endDate}
-                                    </span>
-                                )}
-                            </div>
-                            {(item.company || item.location) && (
-                                <div className="cv-item-subtitle">
-                                    {item.company}
-                                    {item.company && item.location ? ' • ' : ''}
-                                    {item.location}
+            case 'experience':
+                return experience.length > 0 ? (
+                    <section key="experience" className="cv-block">
+                        <h2 className="cv-section-heading" style={sectionHeadingStyle}>
+                            Work Experience
+                        </h2>
+                        <div className="cv-list">
+                            {experience.map((item) => (
+                                <div key={item.id} className="cv-item">
+                                    <div className="cv-item-header">
+                                        <span className="cv-item-title">{item.role || 'Untitled Role'}</span>
+                                        {(item.startDate || item.endDate) && (
+                                            <span className="cv-item-date">
+                                                {item.startDate}
+                                                {item.startDate && item.endDate ? ' – ' : ''}
+                                                {item.endDate}
+                                            </span>
+                                        )}
+                                    </div>
+                                    {(item.company || item.location) && (
+                                        <div className="cv-item-subtitle">
+                                            {item.company}
+                                            {item.company && item.location ? ' • ' : ''}
+                                            {item.location}
+                                        </div>
+                                    )}
+                                    {renderDescription(item.description)}
                                 </div>
-                            )}
-                            {renderDescription(item.description)}
+                            ))}
                         </div>
-                    ))}
-                </div>
-            </section>
-        );
+                    </section>
+                ) : null;
 
-    const renderEducation = () =>
-        education.length > 0 && (
-            <section className="cv-block">
-                <h2 className="cv-section-heading" style={sectionHeadingStyle}>
-                    Education
-                </h2>
-                <div className="cv-list">
-                    {education.map((item) => (
-                        <div key={item.id} className="cv-item">
-                            <div className="cv-item-header">
-                                <span className="cv-item-title">{item.school || 'Institution'}</span>
-                                {(item.startDate || item.endDate) && (
-                                    <span className="cv-item-date">
-                                        {item.startDate}
-                                        {item.startDate && item.endDate ? ' – ' : ''}
-                                        {item.endDate}
-                                    </span>
-                                )}
-                            </div>
-                            {(item.degree || item.location) && (
-                                <div className="cv-item-subtitle">
-                                    {item.degree}
-                                    {item.degree && item.location ? ' • ' : ''}
-                                    {item.location}
+            case 'education':
+                return education.length > 0 ? (
+                    <section key="education" className="cv-block">
+                        <h2 className="cv-section-heading" style={sectionHeadingStyle}>
+                            Education
+                        </h2>
+                        <div className="cv-list">
+                            {education.map((item) => (
+                                <div key={item.id} className="cv-item">
+                                    <div className="cv-item-header">
+                                        <span className="cv-item-title">{item.school || 'Institution'}</span>
+                                        {(item.startDate || item.endDate) && (
+                                            <span className="cv-item-date">
+                                                {item.startDate}
+                                                {item.startDate && item.endDate ? ' – ' : ''}
+                                                {item.endDate}
+                                            </span>
+                                        )}
+                                    </div>
+                                    {(item.degree || item.location) && (
+                                        <div className="cv-item-subtitle">
+                                            {item.degree}
+                                            {item.degree && item.location ? ' • ' : ''}
+                                            {item.location}
+                                        </div>
+                                    )}
+                                    {renderDescription(item.description)}
                                 </div>
-                            )}
-                            {renderDescription(item.description)}
+                            ))}
                         </div>
-                    ))}
-                </div>
-            </section>
-        );
+                    </section>
+                ) : null;
 
-    const renderSkills = () =>
-        skills.length > 0 && (
-            <section className="cv-block">
-                <h2 className="cv-section-heading" style={sectionHeadingStyle}>
-                    Skills &amp; Competencies
-                </h2>
-                <div className="cv-skills-grid">
-                    {skills.map((skill, index) => (
-                        <span
-                            key={index}
-                            className="cv-skill-badge"
-                            style={
-                                template === 'executive'
-                                    ? { backgroundColor: `${themeColor}12`, color: themeColor, borderColor: `${themeColor}25` }
-                                    : undefined
-                            }
-                        >
-                            {skill}
-                        </span>
-                    ))}
-                </div>
-            </section>
-        );
+            case 'skills':
+                return skills.length > 0 ? (
+                    <section key="skills" className="cv-block">
+                        <h2 className="cv-section-heading" style={sectionHeadingStyle}>
+                            Skills &amp; Competencies
+                        </h2>
+                        <div className="cv-skills-grid">
+                            {skills.map((skill, index) => (
+                                <span
+                                    key={index}
+                                    className="cv-skill-badge"
+                                    style={
+                                        template === 'executive'
+                                            ? { backgroundColor: `${themeColor}12`, color: themeColor, borderColor: `${themeColor}25` }
+                                            : undefined
+                                    }
+                                >
+                                    {skill}
+                                </span>
+                            ))}
+                        </div>
+                    </section>
+                ) : null;
 
-    const renderProjects = () =>
-        projects.length > 0 && (
-            <section className="cv-block">
-                <h2 className="cv-section-heading" style={sectionHeadingStyle}>
-                    Featured Projects
-                </h2>
-                <div className="cv-list">
-                    {projects.map((item) => {
-                        const href = safeUrl(item.link);
-                        return (
-                            <div key={item.id} className="cv-item">
-                                <div className="cv-item-header">
-                                    <span className="cv-item-title">{item.name || 'Untitled Project'}</span>
-                                    {href && (
-                                        <a
-                                            href={href}
-                                            target="_blank"
-                                            rel="noreferrer"
-                                            className="cv-project-link"
-                                            style={{ color: themeColor }}
-                                        >
-                                            View Project ↗
-                                        </a>
+            case 'projects':
+                return projects.length > 0 ? (
+                    <section key="projects" className="cv-block">
+                        <h2 className="cv-section-heading" style={sectionHeadingStyle}>
+                            {track.placeholders?.projectLabel || 'Featured Projects'}
+                        </h2>
+                        <div className="cv-list">
+                            {projects.map((item) => {
+                                const href = safeUrl(item.link);
+                                return (
+                                    <div key={item.id} className="cv-item">
+                                        <div className="cv-item-header">
+                                            <span className="cv-item-title">{item.name || 'Untitled Project'}</span>
+                                            {href && (
+                                                <a
+                                                    href={href}
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                    className="cv-project-link"
+                                                    style={{ color: themeColor }}
+                                                >
+                                                    View ↗
+                                                </a>
+                                            )}
+                                        </div>
+                                        {renderDescription(item.description)}
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </section>
+                ) : null;
+
+            case 'certifications':
+                return certifications.length > 0 ? (
+                    <section key="certifications" className="cv-block">
+                        <h2 className="cv-section-heading" style={sectionHeadingStyle}>
+                            Certifications &amp; Licenses
+                        </h2>
+                        <div className="cv-list cv-list-compact">
+                            {certifications.map((cert) => (
+                                <div key={cert.id} className="cv-item">
+                                    <div className="cv-item-header">
+                                        <span className="cv-item-title">{cert.name}</span>
+                                        {cert.date && <span className="cv-item-date">{cert.date}</span>}
+                                    </div>
+                                    {cert.issuer && <div className="cv-item-subtitle">{cert.issuer}</div>}
+                                </div>
+                            ))}
+                        </div>
+                    </section>
+                ) : null;
+
+            case 'languages':
+                return languages.length > 0 ? (
+                    <section key="languages" className="cv-block">
+                        <h2 className="cv-section-heading" style={sectionHeadingStyle}>
+                            Languages
+                        </h2>
+                        <div className="cv-languages-list">
+                            {languages.map((lang) => (
+                                <div key={lang.id} className="cv-language-row">
+                                    <span className="cv-language-name">{lang.language}</span>
+                                    {lang.proficiency && (
+                                        <span className="cv-language-level">{lang.proficiency}</span>
                                     )}
                                 </div>
-                                {renderDescription(item.description)}
-                            </div>
-                        );
-                    })}
-                </div>
-            </section>
-        );
-
-    const renderCertifications = () =>
-        certifications.length > 0 && (
-            <section className="cv-block">
-                <h2 className="cv-section-heading" style={sectionHeadingStyle}>
-                    Certifications
-                </h2>
-                <div className="cv-list cv-list-compact">
-                    {certifications.map((cert) => (
-                        <div key={cert.id} className="cv-item">
-                            <div className="cv-item-header">
-                                <span className="cv-item-title">{cert.name}</span>
-                                {cert.date && <span className="cv-item-date">{cert.date}</span>}
-                            </div>
-                            {cert.issuer && <div className="cv-item-subtitle">{cert.issuer}</div>}
+                            ))}
                         </div>
-                    ))}
-                </div>
-            </section>
-        );
+                    </section>
+                ) : null;
 
-    const renderLanguages = () =>
-        languages.length > 0 && (
-            <section className="cv-block">
-                <h2 className="cv-section-heading" style={sectionHeadingStyle}>
-                    Languages
-                </h2>
-                <div className="cv-languages-list">
-                    {languages.map((lang) => (
-                        <div key={lang.id} className="cv-language-row">
-                            <span className="cv-language-name">{lang.language}</span>
-                            {lang.proficiency && (
-                                <span className="cv-language-level">{lang.proficiency}</span>
-                            )}
+            case 'references':
+                return references.length > 0 ? (
+                    <section key="references" className="cv-block">
+                        <h2 className="cv-section-heading" style={sectionHeadingStyle}>
+                            Character References
+                        </h2>
+                        <div className="cv-references-grid">
+                            {references.map((refItem) => (
+                                <div key={refItem.id} className="cv-ref-card">
+                                    <div className="cv-ref-name">{refItem.name}</div>
+                                    {(refItem.role || refItem.company) && (
+                                        <div className="cv-ref-role">
+                                            {refItem.role}
+                                            {refItem.role && refItem.company ? ' • ' : ''}
+                                            {refItem.company}
+                                        </div>
+                                    )}
+                                    {refItem.contact && <div className="cv-ref-contact">{refItem.contact}</div>}
+                                </div>
+                            ))}
                         </div>
-                    ))}
-                </div>
-            </section>
-        );
+                    </section>
+                ) : null;
+
+            default:
+                return null;
+        }
+    };
 
     const handleZoomStep = (delta) => {
         const base = zoomMode === 'fit' ? fitScale : zoomMode;
@@ -352,9 +422,11 @@ function Preview({ data, themeColor = '#0f172a', template = 'single', font = 'sa
         setZoomMode(next);
     };
 
+    const sidebarKeys = visibleOrder.filter((k) => SIDEBAR_SECTIONS.has(k));
+    const mainKeys = visibleOrder.filter((k) => !SIDEBAR_SECTIONS.has(k));
+
     return (
         <div className="preview-panel" ref={panelRef}>
-            {/* Desktop Preview Zoom Toolbar */}
             {!isMobile && (
                 <div className="preview-toolbar">
                     <button
@@ -420,27 +492,16 @@ function Preview({ data, themeColor = '#0f172a', template = 'single', font = 'sa
                                     </h2>
                                     <div className="cv-sidebar-contacts">{renderContactItems(true)}</div>
                                 </section>
-                                {renderEducation()}
-                                {renderSkills()}
-                                {renderLanguages()}
+                                {sidebarKeys.map((key) => renderSectionByKey(key))}
                             </aside>
 
                             <main className="cv-main-column">
-                                {renderProfile()}
-                                {renderExperience()}
-                                {renderProjects()}
-                                {renderCertifications()}
+                                {mainKeys.map((key) => renderSectionByKey(key))}
                             </main>
                         </div>
                     ) : (
                         <div className={template === 'executive' ? 'cv-executive-body' : undefined}>
-                            {renderProfile()}
-                            {renderExperience()}
-                            {renderProjects()}
-                            {renderEducation()}
-                            {renderSkills()}
-                            {renderCertifications()}
-                            {renderLanguages()}
+                            {visibleOrder.map((key) => renderSectionByKey(key))}
                         </div>
                     )}
                 </div>

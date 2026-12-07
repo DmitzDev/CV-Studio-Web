@@ -1,19 +1,28 @@
+import { ALL_SECTIONS, getTrackConfig } from './careerTracks';
+
+export const PROFILES_STORAGE_KEY = 'cv_studio_profiles_v2';
+export const ACTIVE_PROFILE_KEY = 'cv_studio_active_profile_v2';
+export const LEGACY_DATA_KEY = 'minimalist_cv_data';
+
 export const emptyCVData = {
     personal: {
-        fullName: "",
-        jobTitle: "",
-        email: "",
-        phone: "",
-        location: "",
-        website: "",
-        summary: ""
+        fullName: '',
+        jobTitle: '',
+        email: '',
+        phone: '',
+        location: '',
+        website: '',
+        summary: '',
+        photo: '',
+        showPhoto: false
     },
     experience: [],
     education: [],
     skills: [],
     projects: [],
     certifications: [],
-    languages: []
+    languages: [],
+    references: []
 };
 
 export function normalizeCVData(raw) {
@@ -25,80 +34,89 @@ export function normalizeCVData(raw) {
         skills: Array.isArray(data.skills) ? data.skills : [],
         projects: Array.isArray(data.projects) ? data.projects : [],
         certifications: Array.isArray(data.certifications) ? data.certifications : [],
-        languages: Array.isArray(data.languages) ? data.languages : []
+        languages: Array.isArray(data.languages) ? data.languages : [],
+        references: Array.isArray(data.references) ? data.references : []
     };
 }
 
-export const initialCVData = {
-    personal: {
-        fullName: "Alex Rivera",
-        jobTitle: "Senior Frontend Developer",
-        email: "alex.rivera@example.com",
-        phone: "+63 912 345 6789",
-        location: "Manila, Philippines",
-        website: "https://alexrivera.dev",
-        summary: "Passionate developer specialized in building modern, accessible, and high-performance web applications with clean design aesthetics and scalable frontend architecture."
-    },
-    experience: [
-        {
-            id: "1",
-            role: "Senior Frontend Developer",
-            company: "TechNova Solutions",
-            location: "Taguig, PH",
-            startDate: "2023",
-            endDate: "Present",
-            description: "- Spearheaded the redesign of the core web platform, improving Lighthouse performance scores by 40%.\n- Architected a reusable React component library adopted across 4 product teams.\n- Mentored junior engineers through code reviews and frontend architecture workshops."
-        },
-        {
-            id: "2",
-            role: "Junior Web Developer",
-            company: "PixelCraft Agency",
-            location: "Makati, PH",
-            startDate: "2021",
-            endDate: "2023",
-            description: "- Converted Figma design systems into responsive, WCAG-compliant React applications.\n- Collaborated with backend teams to integrate RESTful APIs and optimize client-side caching."
+export function normalizeSectionOrder(order) {
+    const valid = Array.isArray(order) ? order.filter((s) => ALL_SECTIONS.includes(s)) : [];
+    const missing = ALL_SECTIONS.filter((s) => !valid.includes(s));
+    return [...valid, ...missing];
+}
+
+export function createProfileFromTrack(trackId, { useSample = true, customName } = {}) {
+    const track = getTrackConfig(trackId);
+    const id = `cv-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const baseData = useSample
+        ? normalizeCVData(structuredClone ? structuredClone(track.sampleData) : JSON.parse(JSON.stringify(track.sampleData)))
+        : normalizeCVData({
+              ...emptyCVData,
+              personal: {
+                  ...emptyCVData.personal,
+                  showPhoto: track.defaultShowPhoto
+              }
+          });
+
+    return {
+        id,
+        name: customName || `${track.shortName} CV`,
+        trackId: track.id,
+        template: track.defaultTemplate,
+        themeColor: track.defaultColor,
+        font: track.defaultFont,
+        sectionOrder: [...track.defaultSectionOrder],
+        hiddenSections: [...track.defaultHiddenSections],
+        updatedAt: Date.now(),
+        data: baseData
+    };
+}
+
+export function loadInitialProfiles() {
+    try {
+        const stored = localStorage.getItem(PROFILES_STORAGE_KEY);
+        if (stored) {
+            const parsed = JSON.parse(stored);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+                const profiles = parsed.map((p) => {
+                    const track = getTrackConfig(p.trackId);
+                    return {
+                        id: p.id || `cv-${Date.now()}`,
+                        name: p.name || `${track.shortName} CV`,
+                        trackId: track.id,
+                        template: p.template || track.defaultTemplate,
+                        themeColor: p.themeColor || track.defaultColor,
+                        font: p.font || track.defaultFont,
+                        sectionOrder: normalizeSectionOrder(p.sectionOrder || track.defaultSectionOrder),
+                        hiddenSections: Array.isArray(p.hiddenSections) ? p.hiddenSections : [...track.defaultHiddenSections],
+                        updatedAt: p.updatedAt || Date.now(),
+                        data: normalizeCVData(p.data)
+                    };
+                });
+                const savedActiveId = localStorage.getItem(ACTIVE_PROFILE_KEY);
+                const activeId = profiles.some((p) => p.id === savedActiveId) ? savedActiveId : profiles[0].id;
+                return { profiles, activeId, isFirstVisit: false };
+            }
         }
-    ],
-    education: [
-        {
-            id: "1",
-            school: "University of the Philippines",
-            degree: "BS in Computer Science",
-            location: "Diliman, QC",
-            startDate: "2017",
-            endDate: "2021",
-            description: "Graduated Magna Cum Laude. Lead developer in the university web development society."
+
+        // Migrate legacy v1 single-CV data if present
+        const legacyRaw = localStorage.getItem(LEGACY_DATA_KEY);
+        if (legacyRaw) {
+            const legacyData = normalizeCVData(JSON.parse(legacyRaw));
+            const legacyLayout = localStorage.getItem('minimalist_cv_layout') || 'single';
+            const legacyColor = localStorage.getItem('minimalist_cv_theme') || '#0f172a';
+            const legacyFont = localStorage.getItem('minimalist_cv_font') || 'sans';
+            const migrated = createProfileFromTrack('tech', { useSample: false, customName: 'My Saved CV' });
+            migrated.template = legacyLayout;
+            migrated.themeColor = legacyColor;
+            migrated.font = legacyFont;
+            migrated.data = legacyData;
+            return { profiles: [migrated], activeId: migrated.id, isFirstVisit: false };
         }
-    ],
-    skills: [
-        "JavaScript (ES6+)", "TypeScript", "React.js", "HTML5 & CSS3", "Git & GitHub", "REST APIs", "UI/UX Design"
-    ],
-    projects: [
-        {
-            id: "1",
-            name: "E-Commerce Web App",
-            link: "https://github.com/alexrivera/ecommerce",
-            description: "- Built a responsive online storefront with persistent cart state and Stripe checkout using React and Node.js.\n- Implemented server-side filtering and optimistic UI updates."
-        }
-    ],
-    certifications: [
-        {
-            id: "1",
-            name: "Meta Front-End Developer Professional Certificate",
-            issuer: "Coursera",
-            date: "2023"
-        }
-    ],
-    languages: [
-        {
-            id: "1",
-            language: "English",
-            proficiency: "Fluent / Professional"
-        },
-        {
-            id: "2",
-            language: "Filipino",
-            proficiency: "Native"
-        }
-    ]
-};
+    } catch {
+        // Fall through to default
+    }
+
+    const defaultProfile = createProfileFromTrack('tech', { useSample: true });
+    return { profiles: [defaultProfile], activeId: defaultProfile.id, isFirstVisit: true };
+}

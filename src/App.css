@@ -4,6 +4,8 @@
   flex-direction: column;
   height: 100vh;
   overflow: hidden;
+  background-color: var(--bg-app);
+  color: var(--text-main);
 }
 
 .main-workspace {
@@ -34,14 +36,14 @@
 
   .mobile-tab-bar {
     display: flex;
-    background: #ffffff;
+    background: var(--bg-surface);
     border-top: 1px solid var(--border-color);
     padding: 0.6rem 1rem calc(0.6rem + env(safe-area-inset-bottom, 0px));
     gap: 0.75rem;
     justify-content: center;
     flex-shrink: 0;
     z-index: 50;
-    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.04);
+    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.06);
   }
 
   .mobile-tab-btn {
@@ -55,15 +57,15 @@
     font-weight: 600;
     border-radius: var(--radius-sm);
     border: 1px solid var(--border-color);
-    background: #f8fafc;
+    background: var(--bg-subtle);
     color: var(--text-muted);
     cursor: pointer;
   }
 
   .mobile-tab-btn.active {
-    background: var(--text-main);
-    color: #ffffff;
-    border-color: var(--text-main);
+    background: var(--accent-color);
+    color: var(--accent-contrast);
+    border-color: var(--accent-color);
   }
 }
 
@@ -87,6 +89,7 @@
   .app-container,
   .main-workspace {
     background: #ffffff !important;
+    color: #0f172a !important;
     padding: 0 !important;
     margin: 0 !important;
     height: auto !important;

@@ -15,7 +15,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  background: #ffffff;
+  background: var(--bg-surface);
   border: 1px solid var(--border-color);
   border-radius: 999px;
   padding: 0.25rem 0.6rem;
@@ -38,7 +38,7 @@
 }
 
 .preview-zoom-btn:hover {
-  background: #f1f5f9;
+  background: var(--bg-hover);
   color: var(--text-main);
 }
 
@@ -59,16 +59,16 @@
   padding: 0.2rem 0.5rem;
   border-radius: 999px;
   border: 1px solid var(--border-color);
-  background: #f8fafc;
+  background: var(--bg-subtle);
   color: var(--text-muted);
   cursor: pointer;
   margin-left: 0.2rem;
 }
 
 .preview-zoom-fit.active {
-  background: var(--text-main);
-  color: #ffffff;
-  border-color: var(--text-main);
+  background: var(--accent-color);
+  color: var(--accent-contrast);
+  border-color: var(--accent-color);
 }
 
 .cv-zoom-stage {
@@ -76,11 +76,18 @@
   flex-shrink: 0;
 }
 
-/* A4 Sheet Preview (Standard Dimensions) */
+/* A4 Sheet Preview — Always crisp white paper with dark print ink */
 .cv-sheet {
+  --paper-text: #0f172a;
+  --paper-muted: #64748b;
+  --paper-body: #334155;
+  --paper-border: #e2e8f0;
+  --paper-badge-bg: #f1f5f9;
+
   width: 210mm;
   min-height: 297mm;
   background: #ffffff;
+  color: var(--paper-text);
   box-shadow: var(--shadow-paper);
   padding: 20mm 18mm;
   box-sizing: border-box;
@@ -91,18 +98,43 @@
   overflow: hidden;
 }
 
-/* CV SECTION */
+/* CV Header */
 .cv-header {
-  border-bottom: 2px solid var(--text-main);
-  padding-bottom: 1.15rem;
-  margin-bottom: 1.35rem;
+  border-bottom: 2px solid var(--paper-text);
+  padding-bottom: 1.1rem;
+  margin-bottom: 1.3rem;
+}
+
+.cv-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+.cv-header-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.cv-photo {
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2.5px solid rgba(15, 23, 42, 0.12);
+  flex-shrink: 0;
 }
 
 .cv-header-executive {
   color: #ffffff;
   border-bottom: none;
-  padding: 18mm 18mm 14mm;
+  padding: 16mm 18mm 13mm;
   margin-bottom: 0;
+}
+
+.cv-header-executive .cv-photo {
+  border-color: rgba(255, 255, 255, 0.45);
 }
 
 .cv-header-executive .cv-name {
@@ -114,7 +146,7 @@
 }
 
 .cv-header-executive .cv-contact-bar {
-  color: rgba(255, 255, 255, 0.9);
+  color: rgba(255, 255, 255, 0.92);
 }
 
 .cv-header-executive .cv-contact-link {
@@ -122,33 +154,56 @@
 }
 
 .cv-executive-body {
-  padding: 14mm 18mm 18mm;
+  padding: 13mm 18mm 18mm;
+}
+
+/* Minimal Editorial Template */
+.cv-header-minimal {
+  text-align: center;
+  border-bottom: 1px solid var(--paper-border);
+  padding-bottom: 1.15rem;
+  margin-bottom: 1.4rem;
+}
+
+.cv-header-minimal .cv-photo {
+  margin: 0 auto 0.65rem;
+  display: block;
+}
+
+.cv-header-minimal .cv-contact-bar {
+  justify-content: center;
+}
+
+.cv-template-minimal .cv-section-heading {
+  letter-spacing: 0.14em;
+  font-size: 0.78rem;
+  border-bottom-style: solid;
 }
 
 .cv-name {
-  font-size: 2.1rem;
+  font-size: 2.05rem;
   font-weight: 700;
   letter-spacing: -0.03em;
-  color: var(--text-main);
+  color: var(--paper-text);
   line-height: 1.15;
-  margin-bottom: 0.3rem;
+  margin-bottom: 0.25rem;
 }
 
 .cv-title {
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   font-weight: 500;
-  color: var(--text-muted);
+  color: var(--paper-muted);
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  margin-bottom: 0.7rem;
+  margin-bottom: 0.65rem;
 }
 
 .cv-contact-bar {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.85rem;
+  gap: 0.8rem;
   font-size: 0.78rem;
-  color: var(--text-muted);
+  color: var(--paper-muted);
 }
 
 .contact-item {
@@ -167,7 +222,7 @@
 }
 
 .cv-block {
-  margin-bottom: 1.35rem;
+  margin-bottom: 1.3rem;
 }
 
 .cv-block:last-child {
@@ -179,27 +234,27 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--text-main);
-  border-bottom: 1px solid var(--border-color);
+  color: var(--paper-text);
+  border-bottom: 1px solid var(--paper-border);
   padding-bottom: 0.3rem;
-  margin-bottom: 0.7rem;
+  margin-bottom: 0.68rem;
   break-after: avoid;
 }
 
 .cv-summary-text {
   font-size: 0.86rem;
-  color: var(--text-main);
+  color: var(--paper-text);
   line-height: 1.6;
 }
 
 .cv-list {
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
+  gap: 0.85rem;
 }
 
 .cv-list-compact {
-  gap: 0.6rem;
+  gap: 0.55rem;
 }
 
 .cv-item {
@@ -216,12 +271,12 @@
 .cv-item-title {
   font-size: 0.92rem;
   font-weight: 600;
-  color: var(--text-main);
+  color: var(--paper-text);
 }
 
 .cv-item-date {
   font-size: 0.78rem;
-  color: var(--text-muted);
+  color: var(--paper-muted);
   font-weight: 500;
   white-space: nowrap;
 }
@@ -229,13 +284,13 @@
 .cv-item-subtitle {
   font-size: 0.82rem;
   font-weight: 500;
-  color: var(--text-muted);
-  margin-bottom: 0.25rem;
+  color: var(--paper-muted);
+  margin-bottom: 0.22rem;
 }
 
 .cv-item-desc {
   font-size: 0.83rem;
-  color: #334155;
+  color: var(--paper-body);
   line-height: 1.5;
   margin-top: 0.2rem;
 }
@@ -244,7 +299,7 @@
   margin: 0.25rem 0 0 1.15rem;
   padding: 0;
   font-size: 0.83rem;
-  color: #334155;
+  color: var(--paper-body);
   line-height: 1.5;
 }
 
@@ -266,14 +321,14 @@
 .cv-skills-grid {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: 0.38rem;
 }
 
 .cv-skill-badge {
   font-size: 0.76rem;
   padding: 0.22rem 0.55rem;
-  background-color: #f1f5f9;
-  color: var(--text-main);
+  background-color: var(--paper-badge-bg);
+  color: var(--paper-text);
   border: 1px solid transparent;
   border-radius: 4px;
   font-weight: 500;
@@ -282,7 +337,7 @@
 .cv-languages-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem 1.5rem;
+  gap: 0.55rem 1.4rem;
 }
 
 .cv-language-row {
@@ -294,33 +349,62 @@
 
 .cv-language-name {
   font-weight: 600;
-  color: var(--text-main);
+  color: var(--paper-text);
 }
 
 .cv-language-level {
-  color: var(--text-muted);
+  color: var(--paper-muted);
   font-size: 0.78rem;
 }
 
+/* Character References Grid */
+.cv-references-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.85rem 1.25rem;
+}
+
+.cv-ref-card {
+  break-inside: avoid;
+}
+
+.cv-ref-name {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--paper-text);
+}
+
+.cv-ref-role {
+  font-size: 0.78rem;
+  color: var(--paper-muted);
+}
+
+.cv-ref-contact {
+  font-size: 0.76rem;
+  color: var(--paper-body);
+  margin-top: 0.1rem;
+}
+
+/* Two-Column Template */
 .cv-two-column-body {
   display: grid;
   grid-template-columns: 64mm 1fr;
-  gap: 12mm;
-  margin-top: 1.25rem;
+  gap: 11mm;
+  margin-top: 1.2rem;
 }
 
 .cv-sidebar {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
-  border-right: 1px solid var(--border-color);
-  padding-right: 10mm;
+  gap: 1.2rem;
+  border-right: 1px solid var(--paper-border);
+  padding-right: 9mm;
 }
 
 .cv-main-column {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 1.2rem;
 }
 
 .cv-sidebar-contacts {
@@ -334,7 +418,7 @@
   align-items: flex-start;
   gap: 0.45rem;
   font-size: 0.78rem;
-  color: var(--text-muted);
+  color: var(--paper-muted);
   word-break: break-word;
 }
 
@@ -371,7 +455,7 @@
     width: 100% !important;
     max-width: 100% !important;
     min-height: auto !important;
-    padding: 1.4rem 1.15rem !important;
+    padding: 1.35rem 1.1rem !important;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08) !important;
     border: 1px solid var(--border-color);
     border-radius: var(--radius-md);
@@ -383,24 +467,29 @@
   }
 
   .cv-header-executive {
-    padding: 1.25rem 1.15rem !important;
+    padding: 1.2rem 1.1rem !important;
   }
 
   .cv-executive-body {
-    padding: 1.15rem !important;
+    padding: 1.1rem !important;
   }
 
   .cv-name {
-    font-size: 1.55rem;
+    font-size: 1.5rem;
   }
 
   .cv-title {
-    font-size: 0.85rem;
+    font-size: 0.84rem;
+  }
+
+  .cv-photo {
+    width: 60px;
+    height: 60px;
   }
 
   .cv-contact-bar {
-    gap: 0.6rem;
-    font-size: 0.75rem;
+    gap: 0.55rem;
+    font-size: 0.74rem;
   }
 
   .cv-two-column-body {
@@ -412,9 +501,13 @@
   .cv-sidebar {
     border-right: none;
     padding-right: 0;
-    border-bottom: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--paper-border);
     padding-bottom: 1rem;
     gap: 1rem;
+  }
+
+  .cv-references-grid {
+    grid-template-columns: 1fr;
   }
 }
 

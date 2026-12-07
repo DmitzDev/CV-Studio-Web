@@ -7,14 +7,22 @@ import {
     Download,
     Upload,
     Palette,
-    CloudCheck,
     SlidersHorizontal,
     MoreVertical,
-    ChevronDown
+    ChevronDown,
+    FolderOpen,
+    Sun,
+    Moon,
+    ArrowLeftRight
 } from 'lucide-react';
+import { getTrackConfig } from '../../data/careerTracks';
 import './Navbar.css';
 
 function Navbar({
+    activeProfile,
+    profilesCount,
+    onOpenCVManager,
+    onOpenTrackPicker,
     onReset,
     onLoadSample,
     onPrint,
@@ -25,11 +33,15 @@ function Navbar({
     template,
     onTemplateChange,
     font,
-    onFontChange
+    onFontChange,
+    workspaceTheme,
+    onToggleWorkspaceTheme
 }) {
     const fileInputRef = useRef(null);
     const navRef = useRef(null);
     const [openMenu, setOpenMenu] = useState(null); // 'style' | 'actions' | null
+
+    const track = getTrackConfig(activeProfile?.trackId);
 
     const colors = [
         { name: 'Slate', value: '#0f172a' },
@@ -41,9 +53,10 @@ function Navbar({
     ];
 
     const layouts = [
-        { id: 'single', label: 'Single' },
+        { id: 'single', label: 'Classic' },
         { id: 'two-column', label: '2-Col' },
-        { id: 'executive', label: 'Exec' }
+        { id: 'executive', label: 'Exec' },
+        { id: 'minimal', label: 'Minimal' }
     ];
 
     const fonts = [
@@ -96,13 +109,24 @@ function Navbar({
 
     return (
         <header className="app-header" ref={navRef}>
-            <div className="logo">
-                <img src="/MDLogo.png" alt="CV Studio Logo" className="logo-icon" />
-                <span>CV Studio</span>
-                <span className="save-status-pill" title="Auto-saved to your browser">
-                    <CloudCheck size={13} />
-                    <span>Saved</span>
-                </span>
+            <div className="nav-left">
+                <div className="logo">
+                    <img src="/MDLogo.png" alt="CV Studio Logo" className="logo-icon" />
+                    <span className="logo-text">CV Studio</span>
+                </div>
+
+                {/* Active CV Profile Switcher Pill */}
+                <button
+                    type="button"
+                    className="cv-switcher-pill"
+                    onClick={onOpenCVManager}
+                    title="Switch, rename, or create a new tailored CV"
+                >
+                    <span className="cv-switcher-dot" style={{ backgroundColor: track.defaultColor }} />
+                    <span className="cv-switcher-name">{activeProfile?.name || 'My CV'}</span>
+                    {profilesCount > 1 && <span className="cv-switcher-count">{profilesCount}</span>}
+                    <ChevronDown size={13} className="nav-chevron" />
+                </button>
             </div>
 
             <div className="header-actions">
@@ -122,7 +146,7 @@ function Navbar({
                         onClick={() => toggleMenu('style')}
                         aria-expanded={openMenu === 'style'}
                         aria-haspopup="true"
-                        title="Customize accent color, layout, and font"
+                        title="Customize accent color, layout, font, and workspace theme"
                     >
                         <span className="nav-color-preview" style={{ backgroundColor: currentColor }} />
                         <SlidersHorizontal size={14} className="nav-style-icon" />
@@ -169,8 +193,8 @@ function Navbar({
                             </div>
 
                             <div className="popover-section">
-                                <span className="popover-label">Layout</span>
-                                <div className="segmented-group">
+                                <span className="popover-label">Template Layout</span>
+                                <div className="segmented-group cols-4">
                                     {layouts.map((l) => (
                                         <button
                                             type="button"
@@ -185,8 +209,8 @@ function Navbar({
                             </div>
 
                             <div className="popover-section">
-                                <span className="popover-label">Font</span>
-                                <div className="segmented-group">
+                                <span className="popover-label">Typography</span>
+                                <div className="segmented-group cols-3">
                                     {fonts.map((f) => (
                                         <button
                                             type="button"
@@ -198,6 +222,29 @@ function Navbar({
                                         </button>
                                     ))}
                                 </div>
+                            </div>
+
+                            <div className="popover-divider" />
+
+                            <div className="popover-theme-row">
+                                <span className="popover-label">Studio Theme</span>
+                                <button
+                                    type="button"
+                                    className="theme-toggle-btn"
+                                    onClick={onToggleWorkspaceTheme}
+                                >
+                                    {workspaceTheme === 'dark' ? (
+                                        <>
+                                            <Sun size={13} />
+                                            <span>Light Mode</span>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <Moon size={13} />
+                                            <span>Dark Mode</span>
+                                        </>
+                                    )}
+                                </button>
                             </div>
                         </div>
                     )}
@@ -214,7 +261,7 @@ function Navbar({
                     <span>PDF</span>
                 </button>
 
-                {/* More Actions Dropdown (Import, Backup, Sample, Clear) */}
+                {/* More Actions Dropdown */}
                 <div className="nav-dropdown-wrapper">
                     <button
                         type="button"
@@ -223,13 +270,22 @@ function Navbar({
                         aria-expanded={openMenu === 'actions'}
                         aria-haspopup="menu"
                         aria-label="More CV actions"
-                        title="Import, Backup, Sample, or Clear"
+                        title="Manage CVs, Change Track, Import, Backup, or Clear"
                     >
                         <MoreVertical size={15} />
                     </button>
 
                     {openMenu === 'actions' && (
                         <div className="nav-popover nav-actions-popover" role="menu">
+                            <button type="button" className="popover-menu-item" role="menuitem" onClick={() => runAction(onOpenCVManager)}>
+                                <FolderOpen size={14} />
+                                <span>My Saved CVs ({profilesCount})</span>
+                            </button>
+                            <button type="button" className="popover-menu-item" role="menuitem" onClick={() => runAction(onOpenTrackPicker)}>
+                                <ArrowLeftRight size={14} />
+                                <span>Change Career Track</span>
+                            </button>
+                            <div className="popover-divider" />
                             <button type="button" className="popover-menu-item" role="menuitem" onClick={handleTriggerImport}>
                                 <Upload size={14} />
                                 <span>Import JSON</span>
@@ -240,12 +296,12 @@ function Navbar({
                             </button>
                             <button type="button" className="popover-menu-item" role="menuitem" onClick={() => runAction(onLoadSample)}>
                                 <FileCheck size={14} />
-                                <span>Load Sample</span>
+                                <span>Load {track.shortName} Sample</span>
                             </button>
                             <div className="popover-divider" />
                             <button type="button" className="popover-menu-item is-danger" role="menuitem" onClick={() => runAction(onReset)}>
                                 <RotateCcw size={14} />
-                                <span>Clear All</span>
+                                <span>Clear Current CV</span>
                             </button>
                         </div>
                     )}

@@ -1,9 +1,16 @@
-/* --- CSS Reset & Global Variables --- */
+/* --- CSS Reset & Global Theme Variables --- */
 :root {
   --font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Light Workspace Surface Tokens */
   --bg-app: #f1f5f9;
   --bg-surface: #ffffff;
+  --bg-subtle: #f8fafc;
+  --bg-card: #fafafa;
+  --bg-hover: #f1f5f9;
+  --bg-chip: #e2e8f0;
   --border-color: #e2e8f0;
+  --border-strong: #cbd5e1;
   --border-focus: #0f172a;
 
   --text-main: #0f172a;
@@ -12,11 +19,38 @@
 
   --accent-color: #0f172a;
   --accent-hover: #334155;
+  --accent-contrast: #ffffff;
 
   --radius-sm: 6px;
   --radius-md: 10px;
+  --radius-lg: 14px;
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
-  --shadow-paper: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+  --shadow-popover: 0 14px 32px rgba(15, 23, 42, 0.14), 0 4px 10px rgba(15, 23, 42, 0.06);
+  --shadow-paper: 0 12px 30px -6px rgba(15, 23, 42, 0.14), 0 6px 12px -6px rgba(15, 23, 42, 0.08);
+}
+
+[data-theme='dark'] {
+  --bg-app: #0b1120;
+  --bg-surface: #111827;
+  --bg-subtle: #1e293b;
+  --bg-card: #162032;
+  --bg-hover: #1f2937;
+  --bg-chip: #334155;
+  --border-color: #273449;
+  --border-strong: #3b4d6b;
+  --border-focus: #60a5fa;
+
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+  --text-light: #64748b;
+
+  --accent-color: #3b82f6;
+  --accent-hover: #2563eb;
+  --accent-contrast: #ffffff;
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow-popover: 0 18px 40px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.35);
+  --shadow-paper: 0 18px 45px -8px rgba(0, 0, 0, 0.65);
 }
 
 * {
@@ -51,13 +85,13 @@ body {
 }
 
 .btn:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
 .btn-primary {
   background-color: var(--accent-color);
-  color: #ffffff;
+  color: var(--accent-contrast);
 }
 
 .btn-primary:hover:not(:disabled) {
@@ -65,13 +99,14 @@ body {
 }
 
 .btn-secondary {
-  background-color: #ffffff;
+  background-color: var(--bg-surface);
   border-color: var(--border-color);
   color: var(--text-main);
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background-color: #f1f5f9;
+  background-color: var(--bg-hover);
+  border-color: var(--border-strong);
 }
 
 .btn-danger {
@@ -87,7 +122,7 @@ body {
 }
 
 .btn-danger:hover {
-  background-color: #fee2e2;
+  background-color: rgba(239, 68, 68, 0.14);
 }
 
 .btn-danger-solid {
