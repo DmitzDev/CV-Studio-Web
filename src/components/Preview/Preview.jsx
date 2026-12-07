@@ -329,21 +329,15 @@ function Preview({ profile }) {
                         <h2 className="cv-section-heading" style={sectionHeadingStyle}>
                             Skills &amp; Competencies
                         </h2>
-                        <div className="cv-skills-grid">
-                            {skills.map((skill, index) => (
-                                <span
-                                    key={index}
-                                    className="cv-skill-badge"
-                                    style={
-                                        template === 'executive'
-                                            ? { backgroundColor: `${themeColor}12`, color: themeColor, borderColor: `${themeColor}25` }
-                                            : undefined
-                                    }
-                                >
-                                    {skill}
-                                </span>
-                            ))}
-                        </div>
+                        {template === 'two-column' ? (
+                            <ul className="cv-sidebar-skills-list">
+                                {skills.map((skill, index) => (
+                                    <li key={index}>{skill}</li>
+                                ))}
+                            </ul>
+                        ) : (
+                            <p className="cv-skills-text">{skills.join('  •  ')}</p>
+                        )}
                     </section>
                 ) : null;
 
