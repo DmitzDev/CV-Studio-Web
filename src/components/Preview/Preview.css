@@ -123,6 +123,50 @@
   margin-right: 0.75rem;
 }
 
+/* Classic (Single-Column) Balanced A4 Proportions */
+.cv-sheet.cv-template-single {
+  padding: 15mm 16mm;
+}
+
+.cv-sheet.cv-template-single .cv-header {
+  padding-bottom: 1.15rem;
+  margin-bottom: 1.5rem;
+}
+
+.cv-sheet.cv-template-single .cv-name {
+  font-size: 2.3rem;
+}
+
+.cv-sheet.cv-template-single .cv-block {
+  margin-bottom: 1.5rem;
+}
+
+.cv-sheet.cv-template-single .cv-block:last-child {
+  margin-bottom: 0;
+}
+
+.cv-sheet.cv-template-single .cv-section-heading {
+  font-size: 0.86rem;
+  padding-bottom: 0.35rem;
+  margin-bottom: 0.75rem;
+}
+
+.cv-sheet.cv-template-single .cv-list {
+  gap: 1rem;
+}
+
+.cv-sheet.cv-template-single .cv-summary-text,
+.cv-sheet.cv-template-single .cv-item-desc,
+.cv-sheet.cv-template-single .cv-bullet-list,
+.cv-sheet.cv-template-single .cv-skills-text {
+  font-size: 0.92rem;
+  line-height: 1.62;
+}
+
+.cv-sheet.cv-template-single .cv-bullet-list li {
+  margin-bottom: 0.25rem;
+}
+
 /* CV Spacing / Density Modes */
 .cv-sheet.cv-density-compact {
   padding: 13mm 15mm;
