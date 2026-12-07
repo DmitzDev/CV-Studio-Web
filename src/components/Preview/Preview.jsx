@@ -24,7 +24,7 @@ function GitHubIcon({ size = 13 }) {
 
 const A4_WIDTH_PX = 794; // ~210mm at 96dpi
 const A4_HEIGHT_PX = 1123; // ~297mm at 96dpi
-const SIDEBAR_SECTIONS = new Set(['education', 'skills', 'languages']);
+const SIDEBAR_SECTIONS = new Set(['skills', 'languages', 'certifications']);
 
 function safeUrl(raw) {
     if (!raw) return '';

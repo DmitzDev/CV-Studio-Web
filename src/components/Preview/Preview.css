@@ -474,48 +474,92 @@
 /* Two-Column Template */
 .cv-two-column-body {
   display: grid;
-  grid-template-columns: 64mm 1fr;
-  gap: 11mm;
-  margin-top: 1.2rem;
+  grid-template-columns: 58mm 1fr;
+  gap: 8mm;
+  align-items: start;
 }
 
 .cv-sidebar {
   display: flex;
   flex-direction: column;
-  gap: 1.2rem;
-  border-right: 1px solid var(--paper-border);
-  padding-right: 9mm;
+  gap: 1.1rem;
+  background-color: #f8fafc;
+  border: 1px solid var(--paper-border);
+  border-radius: 6px;
+  padding: 5mm 4.5mm;
 }
 
 .cv-main-column {
   display: flex;
   flex-direction: column;
-  gap: 1.2rem;
+  gap: 1.15rem;
+  min-width: 0;
+}
+
+.cv-sidebar .cv-block,
+.cv-main-column .cv-block {
+  margin-bottom: 0;
+}
+
+.cv-sidebar .cv-section-heading {
+  font-size: 0.74rem;
+  margin-bottom: 0.5rem;
+}
+
+.cv-sidebar .cv-item-header {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+}
+
+.cv-sidebar .cv-item-title {
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.cv-sidebar .cv-item-subtitle,
+.cv-sidebar .cv-item-date {
+  font-size: 0.74rem;
+}
+
+.cv-sidebar .cv-skill-badge {
+  background-color: #ffffff;
+  border: 1px solid var(--paper-border);
+  font-size: 0.72rem;
+  padding: 0.18rem 0.48rem;
 }
 
 .cv-sidebar-contacts {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: 0.45rem;
 }
 
 .cv-sidebar .sidebar-contact-item {
   display: flex;
   align-items: flex-start;
   gap: 0.45rem;
-  font-size: 0.78rem;
-  color: var(--paper-muted);
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: var(--paper-body);
   word-break: break-word;
 }
 
 .cv-sidebar .sidebar-contact-item svg {
   flex-shrink: 0;
   margin-top: 2px;
+  color: var(--paper-muted);
 }
 
 .cv-sidebar .cv-languages-list {
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.4rem;
+}
+
+.cv-sidebar .cv-language-row {
+  flex-direction: column;
+  gap: 0.05rem;
+  font-size: 0.78rem;
 }
 
 @media screen and (max-width: 900px) {
@@ -585,11 +629,8 @@
   }
 
   .cv-sidebar {
-    border-right: none;
-    padding-right: 0;
-    border-bottom: 1px solid var(--paper-border);
-    padding-bottom: 1rem;
-    gap: 1rem;
+    padding: 0.9rem;
+    gap: 0.9rem;
   }
 
   .cv-references-grid {
