@@ -28,6 +28,18 @@
   z-index: 15;
 }
 
+.preview-paper-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  margin-right: 0.15rem;
+}
+
 .preview-zoom-btn {
   display: inline-flex;
   align-items: center;

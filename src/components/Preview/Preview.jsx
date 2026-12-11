@@ -465,6 +465,7 @@ function Preview({ profile }) {
         <div className="preview-panel" ref={panelRef}>
             {!isMobile && (
                 <div className="preview-toolbar">
+                    <span className="preview-paper-tag" title="Standard A4 (210mm × 297mm)">A4</span>
                     <button
                         type="button"
                         className="preview-zoom-btn"

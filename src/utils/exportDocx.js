@@ -407,6 +407,10 @@ export async function exportProfileToDocx(profile) {
             {
                 properties: {
                     page: {
+                        size: {
+                            width: 11906, // 210mm (A4)
+                            height: 16838 // 297mm (A4)
+                        },
                         margin: {
                             top: 720,
                             right: 840,
