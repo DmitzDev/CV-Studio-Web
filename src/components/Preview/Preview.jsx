@@ -512,6 +512,7 @@ function Preview({ profile }) {
                     className={`cv-sheet cv-template-${template} cv-density-${density}`}
                     id="cv-to-print"
                     style={{
+                        '--cv-accent': themeColor,
                         fontFamily: fontStack,
                         transform: !isMobile ? `scale(${activeScale})` : undefined,
                         transformOrigin: 'top left'
@@ -524,7 +525,7 @@ function Preview({ profile }) {
                     )}
                     {template === 'two-column' ? (
                         <div className="cv-two-column-shell">
-                            <aside className="cv-sidebar-rail" style={{ backgroundColor: themeColor }}>
+                            <aside className="cv-sidebar-rail" style={{ borderLeftColor: themeColor }}>
                                 {showPhoto && (
                                     <div className="cv-rail-photo-wrap">
                                         <img src={personal.photo} alt={personal.fullName || 'Profile'} className="cv-photo cv-rail-photo" />
@@ -532,7 +533,7 @@ function Preview({ profile }) {
                                 )}
 
                                 <section className="cv-rail-block">
-                                    <h2 className="cv-rail-heading">Contact</h2>
+                                    <h2 className="cv-rail-heading" style={sectionHeadingStyle}>Contact</h2>
                                     <div className="cv-sidebar-contacts">{renderContactItems(true)}</div>
                                 </section>
 
