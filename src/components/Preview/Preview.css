@@ -610,37 +610,49 @@
   margin-top: 0.1rem;
 }
 
-/* Two-Column HR-Friendly Full-Rail Template (High-Contrast & B&W Printer Safe) */
+/* Two-Column HR-Friendly Aligned Template */
 .cv-sheet.cv-template-two-column {
   display: flex;
   flex-direction: column;
+}
+
+.cv-two-col-wrapper {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 297mm;
+}
+
+.cv-two-col-top-header {
+  padding: 12mm 14mm 7mm;
+  border-bottom: 2px solid var(--cv-accent, #0f172a);
+  background: #ffffff;
+}
+
+.cv-two-col-top-header .cv-name {
+  font-size: 2.05rem;
+  margin-bottom: 0.22rem;
+}
+
+.cv-two-col-top-header .cv-title {
+  margin-bottom: 0;
+  font-size: 0.88rem;
 }
 
 .cv-two-column-shell {
   display: grid;
   grid-template-columns: 67mm 1fr;
   flex: 1;
-  min-height: 297mm;
 }
 
 .cv-sidebar-rail {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
-  padding: 13mm 6mm 13mm 7mm;
+  gap: 1.15rem;
+  padding: 8mm 6mm 12mm 14mm;
   background-color: #f8fafc;
   border-right: 1px solid #e2e8f0;
   color: var(--paper-text);
-}
-
-.cv-rail-photo-wrap {
-  margin-bottom: 0.15rem;
-}
-
-.cv-rail-photo {
-  width: 92px;
-  height: 92px;
-  border: 1.5px solid #cbd5e1;
 }
 
 .cv-rail-block,
@@ -648,14 +660,16 @@
   margin-bottom: 0;
 }
 
-.cv-rail-heading,
-.cv-sidebar-rail .cv-section-heading {
-  font-size: 0.74rem;
+/* Keep left & right section headings & divider lines identical and level */
+.cv-sidebar-rail .cv-section-heading,
+.cv-main-column .cv-section-heading {
+  font-size: 0.8rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.09em;
+  letter-spacing: 0.08em;
   padding-bottom: 0.28rem;
-  margin-bottom: 0.55rem;
+  margin-bottom: 0.58rem;
+  line-height: 1.25;
 }
 
 .cv-sidebar-contacts {
@@ -733,29 +747,13 @@
   display: flex;
   flex-direction: column;
   gap: 1.15rem;
-  padding: 13mm 13mm 13mm 10mm;
+  padding: 8mm 14mm 12mm 9mm;
   min-width: 0;
   background: #ffffff;
 }
 
 .cv-main-column .cv-block {
   margin-bottom: 0;
-}
-
-.cv-two-col-header {
-  padding-bottom: 0.8rem;
-  border-bottom: 2px solid var(--paper-border);
-  margin-bottom: 0.1rem;
-}
-
-.cv-two-col-header .cv-name {
-  font-size: 2.05rem;
-  margin-bottom: 0.22rem;
-}
-
-.cv-two-col-header .cv-title {
-  margin-bottom: 0;
-  font-size: 0.88rem;
 }
 
 @media screen and (max-width: 900px) {
@@ -819,14 +817,23 @@
     font-size: 0.74rem;
   }
 
+  .cv-two-col-wrapper {
+    min-height: auto;
+  }
+
+  .cv-two-col-top-header {
+    padding: 1.15rem;
+  }
+
   .cv-two-column-shell {
     grid-template-columns: 1fr;
-    min-height: auto;
   }
 
   .cv-sidebar-rail {
     padding: 1.15rem;
     gap: 1rem;
+    border-right: none;
+    border-bottom: 1px solid #e2e8f0;
   }
 
   .cv-main-column {
@@ -886,18 +893,25 @@
     overflow: visible !important;
   }
 
-  .cv-two-column-shell {
+  .cv-two-col-wrapper {
     min-height: 297mm !important;
-    grid-template-columns: 66mm 1fr !important;
+  }
+
+  .cv-two-col-top-header {
+    padding: 12mm 14mm 7mm !important;
+  }
+
+  .cv-two-column-shell {
+    grid-template-columns: 67mm 1fr !important;
   }
 
   .cv-sidebar-rail {
-    padding: 14mm 6mm 14mm 7mm !important;
+    padding: 8mm 6mm 12mm 14mm !important;
     border-radius: 0 !important;
   }
 
   .cv-main-column {
-    padding: 14mm 13mm 14mm 11mm !important;
+    padding: 8mm 14mm 12mm 9mm !important;
   }
 
   .cv-header-executive {
