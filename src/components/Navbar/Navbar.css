@@ -127,6 +127,10 @@
   padding: 0.44rem 0.85rem;
 }
 
+.pdf-label-short {
+  display: none;
+}
+
 .btn-nav-more {
   padding: 0.44rem 0.5rem;
   min-width: 34px;
@@ -397,6 +401,14 @@
 
   .btn-nav-trigger {
     padding: 0.44rem 0.52rem;
+  }
+
+  .pdf-label-full {
+    display: none;
+  }
+
+  .pdf-label-short {
+    display: inline;
   }
 
   .cv-switcher-pill {

@@ -24,7 +24,7 @@ function GitHubIcon({ size = 13 }) {
 
 const A4_WIDTH_PX = 794; // ~210mm at 96dpi
 const A4_HEIGHT_PX = 1123; // ~297mm at 96dpi
-const SIDEBAR_SECTIONS = new Set(['skills', 'languages', 'certifications']);
+const SIDEBAR_SECTIONS = new Set(['skills', 'languages', 'certifications', 'references']);
 
 function safeUrl(raw) {
     if (!raw) return '';
@@ -465,6 +465,7 @@ function Preview({ profile }) {
         <div className="preview-panel" ref={panelRef}>
             {!isMobile && (
                 <div className="preview-toolbar">
+                    <span className="preview-paper-tag" title="Standard A4 (210mm × 297mm)">A4</span>
                     <button
                         type="button"
                         className="preview-zoom-btn"
@@ -512,6 +513,7 @@ function Preview({ profile }) {
                     className={`cv-sheet cv-template-${template} cv-density-${density}`}
                     id="cv-to-print"
                     style={{
+                        '--cv-accent': themeColor,
                         fontFamily: fontStack,
                         transform: !isMobile ? `scale(${activeScale})` : undefined,
                         transformOrigin: 'top left'
@@ -524,7 +526,7 @@ function Preview({ profile }) {
                     )}
                     {template === 'two-column' ? (
                         <div className="cv-two-column-shell">
-                            <aside className="cv-sidebar-rail" style={{ backgroundColor: themeColor }}>
+                            <aside className="cv-sidebar-rail">
                                 {showPhoto && (
                                     <div className="cv-rail-photo-wrap">
                                         <img src={personal.photo} alt={personal.fullName || 'Profile'} className="cv-photo cv-rail-photo" />
@@ -532,7 +534,7 @@ function Preview({ profile }) {
                                 )}
 
                                 <section className="cv-rail-block">
-                                    <h2 className="cv-rail-heading">Contact</h2>
+                                    <h2 className="cv-section-heading" style={sectionHeadingStyle}>Contact</h2>
                                     <div className="cv-sidebar-contacts">{renderContactItems(true)}</div>
                                 </section>
 
