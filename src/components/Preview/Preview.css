@@ -632,19 +632,6 @@
   align-items: center;
 }
 
-.cv-rail-monogram {
-  width: 54px;
-  height: 54px;
-  border-radius: 6px;
-  color: #ffffff;
-  font-size: 1.25rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
 .cv-sidebar-rail {
   display: flex;
   flex-direction: column;

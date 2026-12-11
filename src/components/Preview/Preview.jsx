@@ -26,13 +26,6 @@ const A4_WIDTH_PX = 794; // ~210mm at 96dpi
 const A4_HEIGHT_PX = 1123; // ~297mm at 96dpi
 const SIDEBAR_SECTIONS = new Set(['skills', 'languages', 'certifications']);
 
-function getInitials(name) {
-    if (!name || !name.trim()) return 'CV';
-    const parts = name.trim().split(/\s+/).filter(Boolean);
-    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-}
-
 function safeUrl(raw) {
     if (!raw) return '';
     const trimmed = raw.trim();
@@ -533,12 +526,8 @@ function Preview({ profile }) {
                     {template === 'two-column' ? (
                         <div className="cv-two-column-shell">
                             <div className="cv-rail-top">
-                                {showPhoto ? (
+                                {showPhoto && (
                                     <img src={personal.photo} alt={personal.fullName || 'Profile'} className="cv-photo cv-rail-photo" />
-                                ) : (
-                                    <div className="cv-rail-monogram" style={{ backgroundColor: themeColor }} aria-hidden="true">
-                                        {getInitials(personal.fullName)}
-                                    </div>
                                 )}
                             </div>
 
