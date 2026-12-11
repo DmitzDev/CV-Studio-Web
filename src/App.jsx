@@ -205,10 +205,23 @@ function App() {
       .trim()
       .replace(/[^\w\s-]/g, '');
     document.title = `${cleanName || 'CV'} - Resume`;
-    window.print();
+    showToast('Tip: Select "Save as PDF" in the print dialog to download.', 'info');
     setTimeout(() => {
-      document.title = previousTitle;
-    }, 250);
+      window.print();
+      setTimeout(() => {
+        document.title = previousTitle;
+      }, 250);
+    }, 80);
+  };
+
+  const handleExportDocx = async () => {
+    try {
+      const { exportProfileToDocx } = await import('./utils/exportDocx');
+      await exportProfileToDocx(activeProfile);
+      showToast('Word (.docx) resume downloaded!');
+    } catch {
+      showToast('Could not generate Word file. Please try again.', 'error');
+    }
   };
 
   const handleExportJSON = () => {
@@ -287,6 +300,7 @@ function App() {
         onLoadSample={handleLoadSample}
         onReset={() => setIsResetModalOpen(true)}
         onPrint={handlePrint}
+        onExportDocx={handleExportDocx}
         onExportJSON={handleExportJSON}
         onImportJSON={handleImportJSON}
         currentColor={activeProfile.themeColor}

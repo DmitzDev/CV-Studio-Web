@@ -1,6 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react';
 import {
-    Printer,
+    FileText,
     RotateCcw,
     FileCheck,
     Check,
@@ -26,6 +26,7 @@ function Navbar({
     onReset,
     onLoadSample,
     onPrint,
+    onExportDocx,
     onExportJSON,
     onImportJSON,
     currentColor,
@@ -274,15 +275,16 @@ function Navbar({
                     )}
                 </div>
 
-                {/* Primary PDF Export Button */}
+                {/* Primary Download PDF Button */}
                 <button
                     type="button"
                     className="btn btn-primary btn-nav-pdf"
                     onClick={onPrint}
-                    title="Download or print your CV as PDF"
+                    title="Download ATS-safe PDF (choose Save as PDF)"
                 >
-                    <Printer size={14} />
-                    <span>PDF</span>
+                    <Download size={14} />
+                    <span className="pdf-label-full">Download PDF</span>
+                    <span className="pdf-label-short">PDF</span>
                 </button>
 
                 {/* More Actions Dropdown */}
@@ -308,6 +310,11 @@ function Navbar({
                             <button type="button" className="popover-menu-item" role="menuitem" onClick={() => runAction(onOpenTrackPicker)}>
                                 <ArrowLeftRight size={14} />
                                 <span>Change Career Track</span>
+                            </button>
+                            <div className="popover-divider" />
+                            <button type="button" className="popover-menu-item" role="menuitem" onClick={() => runAction(onExportDocx)}>
+                                <FileText size={14} />
+                                <span>Download Word (.docx)</span>
                             </button>
                             <div className="popover-divider" />
                             <button type="button" className="popover-menu-item" role="menuitem" onClick={handleTriggerImport}>
