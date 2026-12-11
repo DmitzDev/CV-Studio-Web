@@ -627,9 +627,8 @@
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
-  padding: 13mm 5.5mm 13mm 6.5mm;
+  padding: 13mm 6mm 13mm 7mm;
   background-color: #f8fafc;
-  border-left: 5px solid var(--cv-accent, #0f172a);
   border-right: 1px solid #e2e8f0;
   color: var(--paper-text);
 }

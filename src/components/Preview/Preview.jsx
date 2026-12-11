@@ -525,7 +525,7 @@ function Preview({ profile }) {
                     )}
                     {template === 'two-column' ? (
                         <div className="cv-two-column-shell">
-                            <aside className="cv-sidebar-rail" style={{ borderLeftColor: themeColor }}>
+                            <aside className="cv-sidebar-rail">
                                 {showPhoto && (
                                     <div className="cv-rail-photo-wrap">
                                         <img src={personal.photo} alt={personal.fullName || 'Profile'} className="cv-photo cv-rail-photo" />
