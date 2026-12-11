@@ -24,7 +24,7 @@ function GitHubIcon({ size = 13 }) {
 
 const A4_WIDTH_PX = 794; // ~210mm at 96dpi
 const A4_HEIGHT_PX = 1123; // ~297mm at 96dpi
-const SIDEBAR_SECTIONS = new Set(['skills', 'languages', 'certifications']);
+const SIDEBAR_SECTIONS = new Set(['skills', 'languages', 'certifications', 'references']);
 
 function safeUrl(raw) {
     if (!raw) return '';
@@ -526,20 +526,13 @@ function Preview({ profile }) {
                     )}
                     {template === 'two-column' ? (
                         <div className="cv-two-column-shell">
-                            <div className="cv-rail-top">
-                                {showPhoto && (
-                                    <img src={personal.photo} alt={personal.fullName || 'Profile'} className="cv-photo cv-rail-photo" />
-                                )}
-                            </div>
-
-                            <header className="cv-two-col-header" style={{ borderColor: `${themeColor}30` }}>
-                                <h1 className="cv-name" style={{ color: themeColor }}>
-                                    {personal.fullName || 'Your Full Name'}
-                                </h1>
-                                <p className="cv-title">{personal.jobTitle || 'Job Title / Specialization'}</p>
-                            </header>
-
                             <aside className="cv-sidebar-rail">
+                                {showPhoto && (
+                                    <div className="cv-rail-photo-wrap">
+                                        <img src={personal.photo} alt={personal.fullName || 'Profile'} className="cv-photo cv-rail-photo" />
+                                    </div>
+                                )}
+
                                 <section className="cv-rail-block">
                                     <h2 className="cv-section-heading" style={sectionHeadingStyle}>Contact</h2>
                                     <div className="cv-sidebar-contacts">{renderContactItems(true)}</div>
@@ -549,6 +542,13 @@ function Preview({ profile }) {
                             </aside>
 
                             <main className="cv-main-column">
+                                <header className="cv-two-col-header" style={{ borderColor: `${themeColor}30` }}>
+                                    <h1 className="cv-name" style={{ color: themeColor }}>
+                                        {personal.fullName || 'Your Full Name'}
+                                    </h1>
+                                    <p className="cv-title">{personal.jobTitle || 'Job Title / Specialization'}</p>
+                                </header>
+
                                 {mainKeys.map((key) => renderSectionByKey(key))}
                             </main>
                         </div>

@@ -630,33 +630,28 @@
 
 .cv-two-column-shell {
   display: grid;
-  grid-template-columns: 65mm 1fr;
-  grid-template-rows: auto 1fr;
+  grid-template-columns: 66mm 1fr;
   flex: 1;
   min-height: 297mm;
-}
-
-.cv-rail-top {
-  background-color: #f8fafc;
-  border-right: 1px solid #e2e8f0;
-  padding: 12mm 6mm 5mm 10mm;
-  display: flex;
-  align-items: center;
 }
 
 .cv-sidebar-rail {
   display: flex;
   flex-direction: column;
-  gap: 1.3rem;
-  padding: 6mm 6mm 13mm 10mm;
+  gap: 1.4rem;
+  padding: 12mm 6mm 12mm 10mm;
   background-color: #f8fafc;
   border-right: 1px solid #e2e8f0;
   color: var(--paper-text);
 }
 
+.cv-rail-photo-wrap {
+  margin-bottom: -0.2rem;
+}
+
 .cv-rail-photo {
-  width: 82px;
-  height: 82px;
+  width: 84px;
+  height: 84px;
   padding: 2px;
   background: #ffffff;
   border: 1.5px solid #cbd5e1;
@@ -755,11 +750,27 @@
   font-size: 0.73rem;
 }
 
+.cv-sidebar-rail .cv-references-grid {
+  grid-template-columns: 1fr;
+  gap: 0.65rem;
+}
+
+.cv-sidebar-rail .cv-ref-name {
+  font-size: 0.8rem;
+}
+
+.cv-sidebar-rail .cv-ref-role,
+.cv-sidebar-rail .cv-ref-contact {
+  font-size: 0.73rem;
+  line-height: 1.38;
+  overflow-wrap: anywhere;
+}
+
 .cv-main-column {
   display: flex;
   flex-direction: column;
-  gap: 1.2rem;
-  padding: 6mm 12mm 13mm 10mm;
+  gap: 1.25rem;
+  padding: 12mm 12mm 12mm 10mm;
   min-width: 0;
   background: #ffffff;
 }
@@ -769,24 +780,13 @@
 }
 
 .cv-two-col-header {
-  padding: 12mm 12mm 5mm 10mm;
-  background: #ffffff;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  position: relative;
-}
-
-.cv-two-col-header::after {
-  content: '';
-  display: block;
-  margin-top: 0.65rem;
+  padding-bottom: 0.7rem;
   border-bottom: 2px solid var(--cv-accent, #0f172a);
 }
 
 .cv-two-col-header .cv-name {
   font-size: 2.15rem;
-  line-height: 1.1;
+  line-height: 1.05;
   margin-bottom: 0.25rem;
 }
 
@@ -859,22 +859,7 @@
 
   .cv-two-column-shell {
     grid-template-columns: 1fr;
-    grid-template-rows: auto;
     min-height: auto;
-  }
-
-  .cv-rail-top {
-    padding: 1rem 1.15rem 0;
-    border-right: none;
-  }
-
-  .cv-rail-top:empty {
-    display: none;
-  }
-
-  .cv-two-col-header {
-    padding: 1rem 1.15rem 0.6rem;
-    order: -1;
   }
 
   .cv-sidebar-rail {
@@ -943,25 +928,16 @@
 
   .cv-two-column-shell {
     min-height: 297mm !important;
-    grid-template-columns: 65mm 1fr !important;
-    grid-template-rows: auto 1fr !important;
-  }
-
-  .cv-rail-top {
-    padding: 12mm 6mm 5mm 10mm !important;
-  }
-
-  .cv-two-col-header {
-    padding: 12mm 12mm 5mm 10mm !important;
+    grid-template-columns: 66mm 1fr !important;
   }
 
   .cv-sidebar-rail {
-    padding: 6mm 6mm 13mm 10mm !important;
+    padding: 12mm 6mm 12mm 10mm !important;
     border-radius: 0 !important;
   }
 
   .cv-main-column {
-    padding: 6mm 12mm 13mm 10mm !important;
+    padding: 12mm 12mm 12mm 10mm !important;
   }
 
   .cv-header-executive {
