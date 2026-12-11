@@ -830,7 +830,9 @@
     width: 100% !important;
     min-height: auto !important;
     transform: none !important;
-    padding: 0 !important;
+    padding: 13mm 15mm !important;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
   }
 
   .cv-sheet p,
@@ -846,26 +848,26 @@
   }
 
   .cv-two-column-shell {
-    min-height: 268mm !important;
-    grid-template-columns: 62mm 1fr !important;
+    min-height: 297mm !important;
+    grid-template-columns: 66mm 1fr !important;
   }
 
   .cv-sidebar-rail {
-    padding: 9mm 5mm !important;
-    border-radius: 6px;
+    padding: 14mm 6mm 14mm 7mm !important;
+    border-radius: 0 !important;
   }
 
   .cv-main-column {
-    padding: 3mm 0 3mm 8mm !important;
+    padding: 14mm 13mm 14mm 11mm !important;
   }
 
   .cv-header-executive {
-    padding: 10mm 12mm !important;
-    border-radius: 6px;
-    margin-bottom: 1rem !important;
+    padding: 14mm 15mm 11mm !important;
+    border-radius: 0 !important;
+    margin-bottom: 0 !important;
   }
 
   .cv-executive-body {
-    padding: 0 !important;
+    padding: 11mm 15mm 14mm !important;
   }
 }
