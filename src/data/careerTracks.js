@@ -354,7 +354,9 @@ export const CAREER_TRACKS = {
                 email: 'paolo.mendoza@example.com',
                 phone: '+63 926 331 4820',
                 location: 'Quezon City, Philippines',
-                website: 'https://linkedin.com/in/paolomendoza',
+                website: '',
+                linkedin: 'https://linkedin.com/in/paolomendoza',
+                github: '',
                 summary: 'Detail-oriented IT graduate with hands-on internship experience in technical support and web development. Quick learner eager to contribute strong problem-solving and teamwork skills in an entry-level role.',
                 photo: '',
                 showPhoto: true
