@@ -59,58 +59,50 @@
   border-color: var(--border-strong);
 }
 
-/* Section Tabs Strip */
-.editor-tabs-bar {
+/* Single Clean Section Dropdown Selector */
+.editor-section-picker-row {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.38rem;
-}
-
-.editor-tab-pill {
-  display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.36rem 0.65rem;
-  border-radius: 999px;
-  border: 1px solid var(--border-color);
-  background: var(--bg-subtle);
-  color: var(--text-muted);
-  font-family: inherit;
-  font-size: 0.76rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.14s ease;
-  white-space: nowrap;
+  gap: 0.55rem;
 }
 
-.editor-tab-pill:hover {
-  background: var(--bg-hover);
-  color: var(--text-main);
-}
-
-.editor-tab-pill.is-active {
-  background: var(--accent-color);
-  color: var(--accent-contrast);
-  border-color: var(--accent-color);
+.editor-picker-label {
+  font-size: 0.74rem;
   font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  flex-shrink: 0;
 }
 
-.editor-tab-pill.is-hidden:not(.is-active) {
-  opacity: 0.5;
-  text-decoration: line-through;
+.editor-section-select {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 0.75rem;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-main);
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.editor-tab-count {
-  font-size: 0.66rem;
-  font-weight: 700;
-  padding: 0.02rem 0.38rem;
-  border-radius: 999px;
-  background: rgba(15, 23, 42, 0.08);
-  color: inherit;
+.editor-section-select:focus {
+  border-color: var(--border-focus);
+  box-shadow: var(--focus-ring);
 }
 
-.editor-tab-pill.is-active .editor-tab-count {
-  background: rgba(255, 255, 255, 0.22);
+.editor-step-counter {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
 }
 
 /* Active Focused Section Area */
@@ -461,15 +453,9 @@ textarea.form-control {
     padding: 0.75rem 0.85rem 0.65rem;
   }
 
-  .editor-tabs-bar {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-bottom: 0.15rem;
-    scrollbar-width: none;
-  }
-
-  .editor-tabs-bar::-webkit-scrollbar {
-    display: none;
+  .editor-section-select {
+    font-size: 16px;
+    height: 38px;
   }
 
   .editor-active-content {

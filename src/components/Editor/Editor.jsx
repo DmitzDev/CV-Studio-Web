@@ -1060,7 +1060,7 @@ function Editor({
 
     return (
         <aside className="editor-panel">
-            {/* Top Sticky Header: Career Track + Section Pill Tabs */}
+            {/* Top Sticky Header: Career Track + Clean Single Section Selector */}
             <div className="editor-sticky-top">
                 <div className="editor-track-bar">
                     <span className="editor-track-badge" style={{ backgroundColor: track.defaultColor }}>
@@ -1072,27 +1072,31 @@ function Editor({
                     </button>
                 </div>
 
-                <nav className="editor-tabs-bar" aria-label="CV sections">
-                    {tabs.map((tab) => {
-                        const Icon = tab.icon;
-                        const isActive = tab.key === currentTab.key;
-                        const isHidden = tab.canHide && hiddenSections.includes(tab.key);
-                        return (
-                            <button
-                                key={tab.key}
-                                type="button"
-                                className={`editor-tab-pill ${isActive ? 'is-active' : ''} ${isHidden ? 'is-hidden' : ''}`}
-                                onClick={() => setActiveSection(tab.key)}
-                            >
-                                <Icon size={13} />
-                                <span>{tab.label}</span>
-                                {typeof tab.count === 'number' && tab.count > 0 && (
-                                    <span className="editor-tab-count">{tab.count}</span>
-                                )}
-                            </button>
-                        );
-                    })}
-                </nav>
+                <div className="editor-section-picker-row">
+                    <label htmlFor="editor-section-select" className="editor-picker-label">
+                        Section
+                    </label>
+                    <select
+                        id="editor-section-select"
+                        className="editor-section-select"
+                        value={currentTab.key}
+                        onChange={(e) => setActiveSection(e.target.value)}
+                    >
+                        {tabs.map((tab) => {
+                            const isHidden = tab.canHide && hiddenSections.includes(tab.key);
+                            const countText = typeof tab.count === 'number' ? ` (${tab.count})` : '';
+                            const hiddenText = isHidden ? ' — Hidden' : '';
+                            return (
+                                <option key={tab.key} value={tab.key}>
+                                    {tab.label}{countText}{hiddenText}
+                                </option>
+                            );
+                        })}
+                    </select>
+                    <span className="editor-step-counter">
+                        {currentTabIndex + 1}/{tabs.length}
+                    </span>
+                </div>
             </div>
 
             {/* Active Focused Section */}
