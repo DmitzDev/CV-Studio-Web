@@ -78,7 +78,6 @@ function renderDescription(text) {
 function Preview({ profile }) {
     const {
         data,
-        themeColor = '#0f172a',
         template = 'single',
         font = 'sans',
         density = 'normal',
@@ -86,6 +85,8 @@ function Preview({ profile }) {
         sectionOrder = [],
         hiddenSections = []
     } = profile;
+
+    const themeColor = '#0f172a';
 
     const track = getTrackConfig(trackId);
     const {

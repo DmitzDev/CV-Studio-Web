@@ -303,8 +303,6 @@ function App() {
         onExportDocx={handleExportDocx}
         onExportJSON={handleExportJSON}
         onImportJSON={handleImportJSON}
-        currentColor={activeProfile.themeColor}
-        onColorChange={(themeColor) => updateActiveProfile({ themeColor })}
         template={activeProfile.template}
         onTemplateChange={(template) => updateActiveProfile({ template })}
         font={activeProfile.font}

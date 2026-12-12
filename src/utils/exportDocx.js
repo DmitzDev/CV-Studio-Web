@@ -104,13 +104,12 @@ function makeTitleDateRow(title, date) {
 export async function exportProfileToDocx(profile) {
     const {
         data,
-        themeColor = '#0f172a',
         trackId = 'tech',
         sectionOrder = [],
         hiddenSections = []
     } = profile;
 
-    const accentHex = cleanHex(themeColor);
+    const accentHex = cleanHex('#0f172a');
     const track = getTrackConfig(trackId);
     const {
         personal = {},

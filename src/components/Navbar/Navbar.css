@@ -105,19 +105,6 @@
   border-color: var(--border-strong);
 }
 
-.nav-color-preview {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  display: inline-block;
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2);
-  flex-shrink: 0;
-}
-
-.nav-style-icon {
-  display: none;
-}
-
 .nav-chevron {
   color: var(--text-muted);
   flex-shrink: 0;
@@ -180,51 +167,6 @@
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--text-muted);
-}
-
-.color-dots {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  flex-wrap: wrap;
-}
-
-.color-dot {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  border: none;
-  cursor: pointer;
-  padding: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18);
-  position: relative;
-}
-
-.color-dot:hover {
-  transform: scale(1.1);
-}
-
-.color-dot.active {
-  transform: scale(1.1);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
-}
-
-.color-dot-custom {
-  background: var(--bg-subtle);
-  overflow: hidden;
-}
-
-.color-picker-hidden {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  width: 100%;
-  height: 100%;
-  cursor: pointer;
 }
 
 .segmented-group {
@@ -389,10 +331,6 @@
 @media screen and (max-width: 440px) {
   .btn-nav-trigger .btn-text {
     display: none;
-  }
-
-  .nav-style-icon {
-    display: inline-block;
   }
 
   .nav-chevron {

@@ -3,10 +3,8 @@ import {
     FileText,
     RotateCcw,
     FileCheck,
-    Check,
     Download,
     Upload,
-    Palette,
     SlidersHorizontal,
     MoreVertical,
     ChevronDown,
@@ -29,8 +27,6 @@ function Navbar({
     onExportDocx,
     onExportJSON,
     onImportJSON,
-    currentColor,
-    onColorChange,
     template,
     onTemplateChange,
     font,
@@ -45,15 +41,6 @@ function Navbar({
     const [openMenu, setOpenMenu] = useState(null); // 'style' | 'actions' | null
 
     const track = getTrackConfig(activeProfile?.trackId);
-
-    const colors = [
-        { name: 'Slate', value: '#0f172a' },
-        { name: 'Navy', value: '#1e3a8a' },
-        { name: 'Indigo', value: '#4338ca' },
-        { name: 'Teal', value: '#0f766e' },
-        { name: 'Emerald', value: '#065f46' },
-        { name: 'Burgundy', value: '#831843' }
-    ];
 
     const layouts = [
         { id: 'single', label: 'Classic' },
@@ -73,8 +60,6 @@ function Navbar({
         { id: 'normal', label: 'Normal' },
         { id: 'relaxed', label: 'Relaxed' }
     ];
-
-    const isCustomColor = !colors.some((c) => c.value.toLowerCase() === currentColor.toLowerCase());
 
     useEffect(() => {
         if (!openMenu) return;
@@ -155,52 +140,15 @@ function Navbar({
                         onClick={() => toggleMenu('style')}
                         aria-expanded={openMenu === 'style'}
                         aria-haspopup="true"
-                        title="Customize accent color, layout, font, and workspace theme"
+                        title="Customize layout, font, spacing, and workspace theme"
                     >
-                        <span className="nav-color-preview" style={{ backgroundColor: currentColor }} />
-                        <SlidersHorizontal size={14} className="nav-style-icon" />
+                        <SlidersHorizontal size={14} />
                         <span className="btn-text">Style</span>
                         <ChevronDown size={13} className="nav-chevron" />
                     </button>
 
                     {openMenu === 'style' && (
                         <div className="nav-popover nav-style-popover" role="dialog" aria-label="Customize CV style">
-                            <div className="popover-section">
-                                <span className="popover-label">Accent Color</span>
-                                <div className="color-dots">
-                                    {colors.map((c) => (
-                                        <button
-                                            type="button"
-                                            key={c.value}
-                                            onClick={() => onColorChange(c.value)}
-                                            title={c.name}
-                                            aria-label={`Accent color ${c.name}`}
-                                            className={`color-dot ${currentColor === c.value ? 'active' : ''}`}
-                                            style={{ backgroundColor: c.value }}
-                                        >
-                                            {currentColor === c.value && (
-                                                <Check size={11} strokeWidth={3.5} color="#ffffff" />
-                                            )}
-                                        </button>
-                                    ))}
-                                    <label
-                                        className={`color-dot color-dot-custom ${isCustomColor ? 'active' : ''}`}
-                                        title="Custom accent color"
-                                        style={isCustomColor ? { backgroundColor: currentColor } : undefined}
-                                    >
-                                        {!isCustomColor && <Palette size={11} color="#475569" />}
-                                        {isCustomColor && <Check size={11} strokeWidth={3.5} color="#ffffff" />}
-                                        <input
-                                            type="color"
-                                            value={currentColor}
-                                            onChange={(e) => onColorChange(e.target.value)}
-                                            aria-label="Pick custom accent color"
-                                            className="color-picker-hidden"
-                                        />
-                                    </label>
-                                </div>
-                            </div>
-
                             <div className="popover-section">
                                 <span className="popover-label">Template Layout</span>
                                 <div className="segmented-group cols-4">
