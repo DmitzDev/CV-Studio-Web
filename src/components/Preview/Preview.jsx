@@ -1,5 +1,15 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Mail, Phone, MapPin, Globe, ZoomIn, ZoomOut, Maximize2 } from 'lucide-react';
+import {
+    Mail,
+    Phone,
+    MapPin,
+    Globe,
+    ZoomIn,
+    ZoomOut,
+    Maximize2,
+    ChevronLeft,
+    ChevronRight
+} from 'lucide-react';
 import { getTrackConfig } from '../../data/careerTracks';
 import './Preview.css';
 
@@ -103,9 +113,11 @@ function Preview({ profile }) {
 
     const panelRef = useRef(null);
     const sheetRef = useRef(null);
+    const touchStartRef = useRef(null);
     const [zoomMode, setZoomMode] = useState('fit');
     const [fitScale, setFitScale] = useState(1);
-    const [sheetHeight, setSheetHeight] = useState(1123);
+    const [sheetHeight, setSheetHeight] = useState(A4_HEIGHT_PX);
+    const [currentPage, setCurrentPage] = useState(1);
     const [isMobile, setIsMobile] = useState(() =>
         typeof window !== 'undefined' ? window.innerWidth <= 900 : false
     );
@@ -120,9 +132,10 @@ function Preview({ profile }) {
         if (!panelRef.current) return;
         const observer = new ResizeObserver((entries) => {
             for (const entry of entries) {
-                const availableWidth = entry.contentRect.width - 48;
+                const horizontalPadding = window.innerWidth <= 900 ? 24 : 48;
+                const availableWidth = entry.contentRect.width - horizontalPadding;
                 if (availableWidth > 0) {
-                    setFitScale(Math.min(1, Math.max(0.45, availableWidth / A4_WIDTH_PX)));
+                    setFitScale(Math.min(1, Math.max(0.38, availableWidth / A4_WIDTH_PX)));
                 }
             }
         });
@@ -134,14 +147,44 @@ function Preview({ profile }) {
         if (!sheetRef.current) return;
         const observer = new ResizeObserver((entries) => {
             for (const entry of entries) {
-                setSheetHeight(entry.target.offsetHeight || 1123);
+                setSheetHeight(entry.target.scrollHeight || A4_HEIGHT_PX);
             }
         });
         observer.observe(sheetRef.current);
         return () => observer.disconnect();
     }, [profile]);
 
-    const activeScale = isMobile ? 1 : zoomMode === 'fit' ? fitScale : zoomMode;
+    const totalPages = Math.max(1, Math.ceil((sheetHeight - 8) / A4_HEIGHT_PX));
+    const safePage = Math.min(currentPage, totalPages);
+    const activeScale = zoomMode === 'fit' ? fitScale : zoomMode;
+
+    const goToPage = (page) => {
+        setCurrentPage(Math.min(totalPages, Math.max(1, page)));
+    };
+
+    const handleTouchStart = (e) => {
+        if (totalPages <= 1 || !e.touches || e.touches.length !== 1) return;
+        touchStartRef.current = {
+            x: e.touches[0].clientX,
+            y: e.touches[0].clientY
+        };
+    };
+
+    const handleTouchEnd = (e) => {
+        if (!touchStartRef.current || !e.changedTouches || e.changedTouches.length !== 1) return;
+        const dx = e.changedTouches[0].clientX - touchStartRef.current.x;
+        const dy = e.changedTouches[0].clientY - touchStartRef.current.y;
+        touchStartRef.current = null;
+
+        // Horizontal swipe threshold (ignore vertical scroll gestures)
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+            if (dx < 0 && safePage < totalPages) {
+                goToPage(safePage + 1);
+            } else if (dx > 0 && safePage > 1) {
+                goToPage(safePage - 1);
+            }
+        }
+    };
 
     const fontStack =
         font === 'serif'
@@ -464,105 +507,155 @@ function Preview({ profile }) {
 
     return (
         <div className="preview-panel" ref={panelRef}>
-            {!isMobile && (
-                <div className="preview-toolbar">
-                    <span className="preview-paper-tag" title="Standard A4 (210mm × 297mm)">A4</span>
-                    <button
-                        type="button"
-                        className="preview-zoom-btn"
-                        onClick={() => handleZoomStep(-0.1)}
-                        title="Zoom out"
-                        aria-label="Zoom out"
-                    >
-                        <ZoomOut size={14} />
-                    </button>
-                    <span className="preview-zoom-value">{Math.round(activeScale * 100)}%</span>
-                    <button
-                        type="button"
-                        className="preview-zoom-btn"
-                        onClick={() => handleZoomStep(0.1)}
-                        title="Zoom in"
-                        aria-label="Zoom in"
-                    >
-                        <ZoomIn size={14} />
-                    </button>
-                    <button
-                        type="button"
-                        className={`preview-zoom-fit ${zoomMode === 'fit' ? 'active' : ''}`}
-                        onClick={() => setZoomMode(zoomMode === 'fit' ? 1 : 'fit')}
-                        title={zoomMode === 'fit' ? 'Switch to 100% actual size' : 'Fit page to screen'}
-                    >
-                        <Maximize2 size={12} />
-                        <span>{zoomMode === 'fit' ? 'Fit' : '100%'}</span>
-                    </button>
-                </div>
-            )}
+            <div className="preview-toolbar">
+                <span className="preview-paper-tag" title="Standard A4 (210mm × 297mm)">A4</span>
+                {!isMobile && (
+                    <>
+                        <button
+                            type="button"
+                            className="preview-zoom-btn"
+                            onClick={() => handleZoomStep(-0.1)}
+                            title="Zoom out"
+                            aria-label="Zoom out"
+                        >
+                            <ZoomOut size={14} />
+                        </button>
+                        <span className="preview-zoom-value">{Math.round(activeScale * 100)}%</span>
+                        <button
+                            type="button"
+                            className="preview-zoom-btn"
+                            onClick={() => handleZoomStep(0.1)}
+                            title="Zoom in"
+                            aria-label="Zoom in"
+                        >
+                            <ZoomIn size={14} />
+                        </button>
+                        <button
+                            type="button"
+                            className={`preview-zoom-fit ${zoomMode === 'fit' ? 'active' : ''}`}
+                            onClick={() => setZoomMode(zoomMode === 'fit' ? 1 : 'fit')}
+                            title={zoomMode === 'fit' ? 'Switch to 100% actual size' : 'Fit page to screen'}
+                        >
+                            <Maximize2 size={12} />
+                            <span>{zoomMode === 'fit' ? 'Fit' : '100%'}</span>
+                        </button>
+                    </>
+                )}
+
+                {totalPages > 1 && (
+                    <div className="preview-page-controls">
+                        <button
+                            type="button"
+                            className="preview-zoom-btn"
+                            onClick={() => goToPage(safePage - 1)}
+                            disabled={safePage <= 1}
+                            title="Previous page"
+                            aria-label="Previous page"
+                        >
+                            <ChevronLeft size={15} />
+                        </button>
+                        <span className="preview-page-indicator">
+                            Page {safePage} / {totalPages}
+                        </span>
+                        <button
+                            type="button"
+                            className="preview-zoom-btn"
+                            onClick={() => goToPage(safePage + 1)}
+                            disabled={safePage >= totalPages}
+                            title="Next page"
+                            aria-label="Next page"
+                        >
+                            <ChevronRight size={15} />
+                        </button>
+                    </div>
+                )}
+            </div>
 
             <div
-                className="cv-zoom-stage"
-                style={
-                    !isMobile
-                        ? {
-                              width: `${A4_WIDTH_PX * activeScale}px`,
-                              height: `${sheetHeight * activeScale}px`
-                          }
-                        : undefined
-                }
+                className={`cv-page-viewport ${totalPages > 1 ? 'is-multipage' : ''}`}
+                onTouchStart={handleTouchStart}
+                onTouchEnd={handleTouchEnd}
+                style={{
+                    width: `${A4_WIDTH_PX * activeScale}px`,
+                    height: `${A4_HEIGHT_PX * activeScale}px`
+                }}
             >
                 <div
-                    ref={sheetRef}
-                    className={`cv-sheet cv-template-${template} cv-density-${density}`}
-                    id="cv-to-print"
+                    className="cv-page-slider"
                     style={{
-                        '--cv-accent': themeColor,
-                        fontFamily: fontStack,
-                        transform: !isMobile ? `scale(${activeScale})` : undefined,
+                        transform: `scale(${activeScale}) translateY(-${(safePage - 1) * A4_HEIGHT_PX}px)`,
                         transformOrigin: 'top left'
                     }}
                 >
-                    {!isMobile && sheetHeight > A4_HEIGHT_PX + 10 && (
-                        <div className="cv-page-break-guide" aria-hidden="true">
-                            <span>Page 1 ends here — try Compact spacing in Style to fit 1 page</span>
-                        </div>
-                    )}
-                    {template === 'two-column' ? (
-                        <div className="cv-two-column-shell">
-                            <aside className="cv-sidebar-rail">
-                                {showPhoto && (
-                                    <div className="cv-rail-photo-wrap">
-                                        <img src={personal.photo} alt={personal.fullName || 'Profile'} className="cv-photo cv-rail-photo" />
-                                    </div>
-                                )}
+                    <div
+                        ref={sheetRef}
+                        className={`cv-sheet cv-template-${template} cv-density-${density}`}
+                        id="cv-to-print"
+                        style={{
+                            '--cv-accent': themeColor,
+                            fontFamily: fontStack
+                        }}
+                    >
+                        {template === 'two-column' ? (
+                            <div className="cv-two-column-shell">
+                                <aside className="cv-sidebar-rail">
+                                    {showPhoto && (
+                                        <div className="cv-rail-photo-wrap">
+                                            <img src={personal.photo} alt={personal.fullName || 'Profile'} className="cv-photo cv-rail-photo" />
+                                        </div>
+                                    )}
 
-                                <section className="cv-rail-block">
-                                    <h2 className="cv-section-heading" style={sectionHeadingStyle}>Contact</h2>
-                                    <div className="cv-sidebar-contacts">{renderContactItems(true)}</div>
-                                </section>
+                                    <section className="cv-rail-block">
+                                        <h2 className="cv-section-heading" style={sectionHeadingStyle}>Contact</h2>
+                                        <div className="cv-sidebar-contacts">{renderContactItems(true)}</div>
+                                    </section>
 
-                                {sidebarKeys.map((key) => renderSectionByKey(key))}
-                            </aside>
+                                    {sidebarKeys.map((key) => renderSectionByKey(key))}
+                                </aside>
 
-                            <main className="cv-main-column">
-                                <header className="cv-two-col-header" style={{ borderColor: `${themeColor}30` }}>
-                                    <h1 className="cv-name" style={{ color: themeColor }}>
-                                        {personal.fullName || 'Your Full Name'}
-                                    </h1>
-                                    <p className="cv-title">{personal.jobTitle || 'Job Title / Specialization'}</p>
-                                </header>
+                                <main className="cv-main-column">
+                                    <header className="cv-two-col-header" style={{ borderColor: `${themeColor}30` }}>
+                                        <h1 className="cv-name" style={{ color: themeColor }}>
+                                            {personal.fullName || 'Your Full Name'}
+                                        </h1>
+                                        <p className="cv-title">{personal.jobTitle || 'Job Title / Specialization'}</p>
+                                    </header>
 
-                                {mainKeys.map((key) => renderSectionByKey(key))}
-                            </main>
-                        </div>
-                    ) : (
-                        <>
-                            {renderHeader()}
-                            <div className={template === 'executive' ? 'cv-executive-body' : undefined}>
-                                {visibleOrder.map((key) => renderSectionByKey(key))}
+                                    {mainKeys.map((key) => renderSectionByKey(key))}
+                                </main>
                             </div>
-                        </>
-                    )}
+                        ) : (
+                            <>
+                                {renderHeader()}
+                                <div className={template === 'executive' ? 'cv-executive-body' : undefined}>
+                                    {visibleOrder.map((key) => renderSectionByKey(key))}
+                                </div>
+                            </>
+                        )}
+                    </div>
                 </div>
             </div>
+
+            {totalPages > 1 && (
+                <div className="preview-page-dots" role="tablist" aria-label="CV pages">
+                    {Array.from({ length: totalPages }, (_, i) => {
+                        const pageNum = i + 1;
+                        return (
+                            <button
+                                key={pageNum}
+                                type="button"
+                                role="tab"
+                                aria-selected={safePage === pageNum}
+                                className={`preview-page-dot ${safePage === pageNum ? 'active' : ''}`}
+                                onClick={() => goToPage(pageNum)}
+                                title={`Go to Page ${pageNum}`}
+                            >
+                                Page {pageNum}
+                            </button>
+                        );
+                    })}
+                </div>
+            )}
         </div>
     );
 }
