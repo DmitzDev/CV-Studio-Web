@@ -135,10 +135,10 @@ function Preview({ profile }) {
         if (!panelRef.current) return;
         const observer = new ResizeObserver((entries) => {
             for (const entry of entries) {
-                const horizontalPadding = window.innerWidth <= 900 ? 24 : 48;
+                const horizontalPadding = window.innerWidth <= 900 ? 44 : 96;
                 const availableWidth = entry.contentRect.width - horizontalPadding;
                 if (availableWidth > 0) {
-                    setFitScale(Math.min(1, Math.max(0.38, availableWidth / A4_WIDTH_PX)));
+                    setFitScale(Math.min(1, Math.max(0.36, availableWidth / A4_WIDTH_PX)));
                 }
             }
         });

@@ -112,7 +112,7 @@
 .cv-deck-container {
   position: relative;
   flex-shrink: 0;
-  margin: 0.25rem 0 1.25rem;
+  margin: 0.25rem 28px 1.5rem;
 }
 
 .cv-deck-back-sheet {
@@ -120,51 +120,61 @@
   inset: 0;
   z-index: 2;
   background: #f8fafc;
-  border: 1px solid #cbd5e1;
-  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.14);
+  border: 1.5px solid #cbd5e1;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.16);
   cursor: pointer;
   padding: 0;
-  transition: transform 0.22s ease, background-color 0.15s ease;
+  transition: transform 0.22s ease, background-color 0.15s ease, border-color 0.15s ease;
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: flex-end;
 }
 
 .cv-deck-back-sheet.is-next {
-  transform: translate(12px, 10px) rotate(0.8deg);
+  transform: translate(28px, 14px) rotate(1.35deg);
 }
 
 .cv-deck-back-sheet.is-next:hover {
-  transform: translate(18px, 12px) rotate(1.1deg);
+  transform: translate(38px, 16px) rotate(1.8deg);
   background: #ffffff;
+  border-color: #94a3b8;
 }
 
 .cv-deck-back-sheet.is-prev {
-  transform: translate(-12px, 10px) rotate(-0.8deg);
+  transform: translate(-28px, 14px) rotate(-1.35deg);
   justify-content: flex-start;
 }
 
 .cv-deck-back-sheet.is-prev:hover {
-  transform: translate(-18px, 12px) rotate(-1.1deg);
+  transform: translate(-38px, 16px) rotate(-1.8deg);
   background: #ffffff;
+  border-color: #94a3b8;
 }
 
 .cv-deck-peek-label {
   font-family: var(--font-family);
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   font-weight: 700;
-  color: #475569;
-  padding: 0.35rem 0.6rem;
-  letter-spacing: 0.03em;
+  color: #334155;
+  padding: 0.7rem 0.35rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  user-select: none;
+}
+
+.cv-deck-back-sheet.is-prev .cv-deck-peek-label {
+  transform: rotate(180deg);
 }
 
 .cv-deck-depth-sheet {
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: #f1f5f9;
+  background: #e2e8f0;
   border: 1px solid #cbd5e1;
-  transform: translate(22px, 19px) rotate(1.5deg);
+  transform: translate(44px, 24px) rotate(2.3deg);
   pointer-events: none;
 }
 
@@ -954,6 +964,23 @@
   .preview-page-controls {
     margin-left: 0.15rem;
     padding-left: 0.3rem;
+  }
+
+  .cv-deck-container {
+    margin: 0.2rem 16px 1.25rem;
+  }
+
+  .cv-deck-back-sheet.is-next {
+    transform: translate(16px, 9px) rotate(1deg);
+  }
+
+  .cv-deck-back-sheet.is-prev {
+    transform: translate(-16px, 9px) rotate(-1deg);
+  }
+
+  .cv-deck-peek-label {
+    font-size: 0.62rem;
+    padding: 0.45rem 0.15rem;
   }
 }
 
