@@ -1,12 +1,12 @@
 .cv-manager-card {
   width: 100%;
   max-width: 520px;
-  max-height: 85vh;
+  max-height: 88dvh;
   overflow-y: auto;
   background: var(--bg-surface);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
-  padding: 1.3rem;
+  padding: 1.2rem;
   box-shadow: var(--shadow-popover);
 }
 
@@ -94,8 +94,9 @@
 
 .cv-profile-meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.35rem 0.5rem;
   font-size: 0.74rem;
   color: var(--text-muted);
 }

@@ -1,5 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Mail, Phone, MapPin, Globe, ZoomIn, ZoomOut, Maximize2 } from 'lucide-react';
+import {
+    Mail,
+    Phone,
+    MapPin,
+    Globe,
+    ZoomIn,
+    ZoomOut,
+    Maximize2
+} from 'lucide-react';
 import { getTrackConfig } from '../../data/careerTracks';
 import './Preview.css';
 
@@ -24,6 +32,8 @@ function GitHubIcon({ size = 13 }) {
 
 const A4_WIDTH_PX = 794; // ~210mm at 96dpi
 const A4_HEIGHT_PX = 1123; // ~297mm at 96dpi
+const PAGE_MARGIN_Y_PX = 49; // ~13mm top/bottom print margin
+const PAGE_CONTENT_PX = A4_HEIGHT_PX - PAGE_MARGIN_Y_PX * 2; // ~1025px printable slice per page
 const SIDEBAR_SECTIONS = new Set(['skills', 'languages', 'certifications', 'references']);
 
 function safeUrl(raw) {
@@ -78,7 +88,6 @@ function renderDescription(text) {
 function Preview({ profile }) {
     const {
         data,
-        themeColor = '#0f172a',
         template = 'single',
         font = 'sans',
         density = 'normal',
@@ -86,6 +95,8 @@ function Preview({ profile }) {
         sectionOrder = [],
         hiddenSections = []
     } = profile;
+
+    const themeColor = '#0f172a';
 
     const track = getTrackConfig(trackId);
     const {
@@ -102,9 +113,12 @@ function Preview({ profile }) {
 
     const panelRef = useRef(null);
     const sheetRef = useRef(null);
+    const touchStartRef = useRef(null);
     const [zoomMode, setZoomMode] = useState('fit');
     const [fitScale, setFitScale] = useState(1);
-    const [sheetHeight, setSheetHeight] = useState(1123);
+    const [sheetHeight, setSheetHeight] = useState(A4_HEIGHT_PX);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [flipAnim, setFlipAnim] = useState(''); // 'next' | 'prev' | ''
     const [isMobile, setIsMobile] = useState(() =>
         typeof window !== 'undefined' ? window.innerWidth <= 900 : false
     );
@@ -119,9 +133,10 @@ function Preview({ profile }) {
         if (!panelRef.current) return;
         const observer = new ResizeObserver((entries) => {
             for (const entry of entries) {
-                const availableWidth = entry.contentRect.width - 48;
+                const horizontalPadding = window.innerWidth <= 900 ? 44 : 96;
+                const availableWidth = entry.contentRect.width - horizontalPadding;
                 if (availableWidth > 0) {
-                    setFitScale(Math.min(1, Math.max(0.45, availableWidth / A4_WIDTH_PX)));
+                    setFitScale(Math.min(1, Math.max(0.36, availableWidth / A4_WIDTH_PX)));
                 }
             }
         });
@@ -133,14 +148,54 @@ function Preview({ profile }) {
         if (!sheetRef.current) return;
         const observer = new ResizeObserver((entries) => {
             for (const entry of entries) {
-                setSheetHeight(entry.target.offsetHeight || 1123);
+                setSheetHeight(entry.target.scrollHeight || A4_HEIGHT_PX);
             }
         });
         observer.observe(sheetRef.current);
         return () => observer.disconnect();
     }, [profile]);
 
-    const activeScale = isMobile ? 1 : zoomMode === 'fit' ? fitScale : zoomMode;
+    const isFullBleed = template === 'executive' || template === 'two-column';
+    const sliceHeight = isFullBleed ? A4_HEIGHT_PX : PAGE_CONTENT_PX;
+    const measurableContent = isFullBleed ? sheetHeight - 8 : Math.max(1, sheetHeight - PAGE_MARGIN_Y_PX * 2 - 4);
+    const totalPages = Math.max(1, Math.ceil(measurableContent / sliceHeight));
+    const safePage = Math.min(currentPage, totalPages);
+    const activeScale = zoomMode === 'fit' ? fitScale : zoomMode;
+    const pageOffsetY = isFullBleed
+        ? (safePage - 1) * A4_HEIGHT_PX
+        : PAGE_MARGIN_Y_PX + (safePage - 1) * PAGE_CONTENT_PX;
+
+    const goToPage = (page) => {
+        const clamped = Math.min(totalPages, Math.max(1, page));
+        if (clamped === safePage) return;
+        setFlipAnim(clamped > safePage ? 'next' : 'prev');
+        setCurrentPage(clamped);
+        setTimeout(() => setFlipAnim(''), 280);
+    };
+
+    const handleTouchStart = (e) => {
+        if (totalPages <= 1 || !e.touches || e.touches.length !== 1) return;
+        touchStartRef.current = {
+            x: e.touches[0].clientX,
+            y: e.touches[0].clientY
+        };
+    };
+
+    const handleTouchEnd = (e) => {
+        if (!touchStartRef.current || !e.changedTouches || e.changedTouches.length !== 1) return;
+        const dx = e.changedTouches[0].clientX - touchStartRef.current.x;
+        const dy = e.changedTouches[0].clientY - touchStartRef.current.y;
+        touchStartRef.current = null;
+
+        // Horizontal swipe threshold (ignore vertical scroll gestures)
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+            if (dx < 0 && safePage < totalPages) {
+                goToPage(safePage + 1);
+            } else if (dx > 0 && safePage > 1) {
+                goToPage(safePage - 1);
+            }
+        }
+    };
 
     const fontStack =
         font === 'serif'
@@ -498,68 +553,114 @@ function Preview({ profile }) {
             )}
 
             <div
-                className="cv-zoom-stage"
-                style={
-                    !isMobile
-                        ? {
-                              width: `${A4_WIDTH_PX * activeScale}px`,
-                              height: `${sheetHeight * activeScale}px`
-                          }
-                        : undefined
-                }
+                className="cv-deck-container"
+                style={{
+                    width: `${A4_WIDTH_PX * activeScale}px`,
+                    height: `${A4_HEIGHT_PX * activeScale}px`
+                }}
             >
+                {/* Peeking stacked sheets behind the active page (like a deck of cards) */}
+                {totalPages > 1 && safePage < totalPages && (
+                    <button
+                        type="button"
+                        className="cv-deck-back-sheet is-next"
+                        onClick={() => goToPage(safePage + 1)}
+                        title={`Flip to Page ${safePage + 1}`}
+                        aria-label={`Flip to Page ${safePage + 1}`}
+                    >
+                        <span className="cv-deck-peek-label">Page {safePage + 1}</span>
+                    </button>
+                )}
+
+                {totalPages > 1 && safePage > 1 && (
+                    <button
+                        type="button"
+                        className="cv-deck-back-sheet is-prev"
+                        onClick={() => goToPage(safePage - 1)}
+                        title={`Back to Page ${safePage - 1}`}
+                        aria-label={`Back to Page ${safePage - 1}`}
+                    >
+                        <span className="cv-deck-peek-label">Page {safePage - 1}</span>
+                    </button>
+                )}
+
+                {/* Extra depth card when 3+ pages */}
+                {totalPages > 2 && safePage < totalPages - 1 && (
+                    <div className="cv-deck-depth-sheet" aria-hidden="true" />
+                )}
+
                 <div
-                    ref={sheetRef}
-                    className={`cv-sheet cv-template-${template} cv-density-${density}`}
-                    id="cv-to-print"
+                    className={`cv-page-viewport ${totalPages > 1 ? 'is-multipage' : ''} ${flipAnim ? `flip-${flipAnim}` : ''}`}
+                    onTouchStart={handleTouchStart}
+                    onTouchEnd={handleTouchEnd}
                     style={{
-                        '--cv-accent': themeColor,
-                        fontFamily: fontStack,
-                        transform: !isMobile ? `scale(${activeScale})` : undefined,
-                        transformOrigin: 'top left'
+                        width: `${A4_WIDTH_PX * activeScale}px`,
+                        height: `${A4_HEIGHT_PX * activeScale}px`,
+                        paddingTop: isFullBleed ? 0 : `${PAGE_MARGIN_Y_PX * activeScale}px`,
+                        paddingBottom: isFullBleed ? 0 : `${PAGE_MARGIN_Y_PX * activeScale}px`
                     }}
                 >
-                    {!isMobile && sheetHeight > A4_HEIGHT_PX + 10 && (
-                        <div className="cv-page-break-guide" aria-hidden="true">
-                            <span>Page 1 ends here — try Compact spacing in Style to fit 1 page</span>
-                        </div>
-                    )}
-                    {template === 'two-column' ? (
-                        <div className="cv-two-column-shell">
-                            <aside className="cv-sidebar-rail">
-                                {showPhoto && (
-                                    <div className="cv-rail-photo-wrap">
-                                        <img src={personal.photo} alt={personal.fullName || 'Profile'} className="cv-photo cv-rail-photo" />
+                    <div
+                        className="cv-page-inner-mask"
+                        style={{
+                            height: `${sliceHeight * activeScale}px`
+                        }}
+                    >
+                        <div
+                            className="cv-page-slider"
+                            style={{
+                                transform: `scale(${activeScale}) translateY(-${pageOffsetY}px)`,
+                                transformOrigin: 'top left'
+                            }}
+                        >
+                            <div
+                                ref={sheetRef}
+                                className={`cv-sheet cv-template-${template} cv-density-${density}`}
+                                id="cv-to-print"
+                                style={{
+                                    '--cv-accent': themeColor,
+                                    fontFamily: fontStack
+                                }}
+                            >
+                                {template === 'two-column' ? (
+                                    <div className="cv-two-column-shell">
+                                        <aside className="cv-sidebar-rail">
+                                            {showPhoto && (
+                                                <div className="cv-rail-photo-wrap">
+                                                    <img src={personal.photo} alt={personal.fullName || 'Profile'} className="cv-photo cv-rail-photo" />
+                                                </div>
+                                            )}
+
+                                            <section className="cv-rail-block">
+                                                <h2 className="cv-section-heading" style={sectionHeadingStyle}>Contact</h2>
+                                                <div className="cv-sidebar-contacts">{renderContactItems(true)}</div>
+                                            </section>
+
+                                            {sidebarKeys.map((key) => renderSectionByKey(key))}
+                                        </aside>
+
+                                        <main className="cv-main-column">
+                                            <header className="cv-two-col-header" style={{ borderColor: `${themeColor}30` }}>
+                                                <h1 className="cv-name" style={{ color: themeColor }}>
+                                                    {personal.fullName || 'Your Full Name'}
+                                                </h1>
+                                                <p className="cv-title">{personal.jobTitle || 'Job Title / Specialization'}</p>
+                                            </header>
+
+                                            {mainKeys.map((key) => renderSectionByKey(key))}
+                                        </main>
                                     </div>
+                                ) : (
+                                    <>
+                                        {renderHeader()}
+                                        <div className={template === 'executive' ? 'cv-executive-body' : undefined}>
+                                            {visibleOrder.map((key) => renderSectionByKey(key))}
+                                        </div>
+                                    </>
                                 )}
-
-                                <section className="cv-rail-block">
-                                    <h2 className="cv-section-heading" style={sectionHeadingStyle}>Contact</h2>
-                                    <div className="cv-sidebar-contacts">{renderContactItems(true)}</div>
-                                </section>
-
-                                {sidebarKeys.map((key) => renderSectionByKey(key))}
-                            </aside>
-
-                            <main className="cv-main-column">
-                                <header className="cv-two-col-header" style={{ borderColor: `${themeColor}30` }}>
-                                    <h1 className="cv-name" style={{ color: themeColor }}>
-                                        {personal.fullName || 'Your Full Name'}
-                                    </h1>
-                                    <p className="cv-title">{personal.jobTitle || 'Job Title / Specialization'}</p>
-                                </header>
-
-                                {mainKeys.map((key) => renderSectionByKey(key))}
-                            </main>
-                        </div>
-                    ) : (
-                        <>
-                            {renderHeader()}
-                            <div className={template === 'executive' ? 'cv-executive-body' : undefined}>
-                                {visibleOrder.map((key) => renderSectionByKey(key))}
                             </div>
-                        </>
-                    )}
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

@@ -86,9 +86,129 @@
   border-color: var(--accent-color);
 }
 
-.cv-zoom-stage {
+/* Stacked Card-Deck A4 Viewport */
+.cv-deck-container {
   position: relative;
   flex-shrink: 0;
+  margin: 0.25rem 28px 1.5rem;
+}
+
+.cv-deck-back-sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: #f8fafc;
+  border: 1.5px solid #cbd5e1;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.16);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.22s ease, background-color 0.15s ease, border-color 0.15s ease;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+}
+
+.cv-deck-back-sheet.is-next {
+  transform: translate(28px, 14px) rotate(1.35deg);
+}
+
+.cv-deck-back-sheet.is-next:hover {
+  transform: translate(38px, 16px) rotate(1.8deg);
+  background: #ffffff;
+  border-color: #94a3b8;
+}
+
+.cv-deck-back-sheet.is-prev {
+  transform: translate(-28px, 14px) rotate(-1.35deg);
+  justify-content: flex-start;
+}
+
+.cv-deck-back-sheet.is-prev:hover {
+  transform: translate(-38px, 16px) rotate(-1.8deg);
+  background: #ffffff;
+  border-color: #94a3b8;
+}
+
+.cv-deck-peek-label {
+  font-family: var(--font-family);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #334155;
+  padding: 0.7rem 0.35rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  user-select: none;
+}
+
+.cv-deck-back-sheet.is-prev .cv-deck-peek-label {
+  transform: rotate(180deg);
+}
+
+.cv-deck-depth-sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: #e2e8f0;
+  border: 1px solid #cbd5e1;
+  transform: translate(44px, 24px) rotate(2.3deg);
+  pointer-events: none;
+}
+
+.cv-page-viewport {
+  position: relative;
+  z-index: 5;
+  flex-shrink: 0;
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow: var(--shadow-paper);
+  touch-action: pan-y;
+  box-sizing: border-box;
+}
+
+.cv-page-inner-mask {
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
+.cv-page-viewport.is-multipage {
+  cursor: grab;
+}
+
+.cv-page-viewport.flip-next {
+  animation: deckFlipNext 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cv-page-viewport.flip-prev {
+  animation: deckFlipPrev 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes deckFlipNext {
+  0% {
+    transform: translateX(26px) scale(0.985);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateX(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes deckFlipPrev {
+  0% {
+    transform: translateX(-26px) scale(0.985);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateX(0) scale(1);
+    opacity: 1;
+  }
+}
+
+.cv-page-slider {
+  will-change: transform;
 }
 
 /* A4 Sheet Preview — High-contrast print ink for HR & B&W office printers */
@@ -103,41 +223,14 @@
   min-height: 297mm;
   background: #ffffff;
   color: var(--paper-text);
-  box-shadow: var(--shadow-paper);
   padding: 13mm 15mm;
   box-sizing: border-box;
   position: relative;
 }
 
-/* Page 1 Cutoff Guide (Desktop Preview Only) */
-.cv-page-break-guide {
-  position: absolute;
-  top: 297mm;
-  left: 0;
-  right: 0;
-  border-top: 1.5px dashed #f59e0b;
-  pointer-events: none;
-  z-index: 10;
-  display: flex;
-  justify-content: flex-end;
-}
-
-.cv-page-break-guide span {
-  font-family: var(--font-family);
-  font-size: 0.68rem;
-  font-weight: 600;
-  color: #b45309;
-  background: #fef3c7;
-  border: 1px solid #fcd34d;
-  padding: 0.12rem 0.5rem;
-  border-radius: 999px;
-  transform: translateY(-50%);
-  margin-right: 0.75rem;
-}
-
-/* Classic (Single-Column) Balanced A4 Proportions (1:1 with @page 12mm 14mm) */
+/* Classic (Single-Column) Balanced A4 Proportions (1:1 with print 13mm 15mm) */
 .cv-sheet.cv-template-single {
-  padding: 12mm 14mm;
+  padding: 13mm 15mm;
 }
 
 .cv-sheet.cv-template-single .cv-header {
@@ -244,6 +337,39 @@
 .cv-sheet.cv-density-relaxed .cv-bullet-list {
   font-size: 0.94rem;
   line-height: 1.68;
+}
+
+/* Keep 2-Col sidebar & main column cleanly controlled by gap in all spacing modes */
+.cv-sheet.cv-template-two-column .cv-sidebar-rail .cv-block,
+.cv-sheet.cv-template-two-column .cv-main-column .cv-block {
+  margin-bottom: 0;
+}
+
+.cv-sheet.cv-template-two-column.cv-density-compact .cv-sidebar-rail {
+  gap: 0.9rem;
+  padding: 9mm 5.5mm 10mm 9mm;
+}
+
+.cv-sheet.cv-template-two-column.cv-density-compact .cv-main-column {
+  gap: 0.85rem;
+  padding: 9mm 11mm 10mm 9mm;
+}
+
+.cv-sheet.cv-template-two-column.cv-density-relaxed .cv-sidebar-rail {
+  gap: 1.55rem;
+  padding: 13mm 6mm 13mm 10mm;
+}
+
+.cv-sheet.cv-template-two-column.cv-density-relaxed .cv-main-column {
+  gap: 1.45rem;
+  padding: 13mm 12mm 13mm 10mm;
+}
+
+.cv-sheet.cv-template-two-column.cv-density-relaxed .cv-sidebar-rail .cv-sidebar-skills-list,
+.cv-sheet.cv-template-two-column.cv-density-relaxed .cv-sidebar-rail .cv-cert-row,
+.cv-sheet.cv-template-two-column.cv-density-relaxed .cv-sidebar-rail .cv-language-row {
+  font-size: 0.79rem;
+  line-height: 1.45;
 }
 
 .cv-sheet.cv-template-executive,
@@ -440,6 +566,8 @@
   font-size: 0.9rem;
   color: var(--paper-text);
   line-height: 1.6;
+  text-align: justify;
+  text-justify: inter-word;
 }
 
 .cv-list {
@@ -487,6 +615,8 @@
   color: var(--paper-body);
   line-height: 1.55;
   margin-top: 0.22rem;
+  text-align: justify;
+  text-justify: inter-word;
 }
 
 .cv-bullet-list {
@@ -495,6 +625,8 @@
   font-size: 0.88rem;
   color: var(--paper-body);
   line-height: 1.55;
+  text-align: justify;
+  text-justify: inter-word;
 }
 
 .cv-bullet-list li {
@@ -802,86 +934,40 @@
   }
 
   .main-workspace.show-preview .preview-panel {
-    display: block !important;
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
     width: 100%;
     height: 100%;
     overflow-y: auto;
-    padding: 0.9rem 0.75rem 2.5rem;
+    overflow-x: hidden;
+    padding: 0.85rem 0.75rem 2.5rem;
     background-color: var(--bg-app);
   }
 
-  .cv-zoom-stage {
-    width: 100% !important;
-    height: auto !important;
+  .cv-deck-container {
+    margin: 0.2rem 16px 1.25rem;
   }
 
-  .cv-sheet {
-    width: 100% !important;
-    max-width: 100% !important;
-    min-height: auto !important;
-    padding: 1.35rem 1.1rem !important;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08) !important;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
-    transform: none !important;
+  .cv-deck-back-sheet.is-next {
+    transform: translate(16px, 9px) rotate(1deg);
   }
 
-  .cv-sheet.cv-template-executive,
-  .cv-sheet.cv-template-two-column {
-    padding: 0 !important;
+  .cv-deck-back-sheet.is-prev {
+    transform: translate(-16px, 9px) rotate(-1deg);
   }
 
-  .cv-header-executive {
-    padding: 1.2rem 1.1rem !important;
-  }
-
-  .cv-executive-body {
-    padding: 1.1rem !important;
-  }
-
-  .cv-name {
-    font-size: 1.5rem;
-  }
-
-  .cv-title {
-    font-size: 0.84rem;
-  }
-
-  .cv-photo {
-    width: 72px;
-    height: 72px;
-  }
-
-  .cv-contact-bar {
-    gap: 0.55rem;
-    font-size: 0.74rem;
-  }
-
-  .cv-two-column-shell {
-    grid-template-columns: 1fr;
-    min-height: auto;
-  }
-
-  .cv-sidebar-rail {
-    padding: 1.15rem;
-    gap: 1rem;
-    border-right: none;
-    border-bottom: 1px solid #e2e8f0;
-  }
-
-  .cv-main-column {
-    padding: 1.15rem;
-    gap: 1rem;
-  }
-
-  .cv-references-grid {
-    grid-template-columns: 1fr;
+  .cv-deck-peek-label {
+    font-size: 0.62rem;
+    padding: 0.45rem 0.15rem;
   }
 }
 
 @media print {
   .preview-toolbar,
-  .cv-page-break-guide {
+  .cv-deck-back-sheet,
+  .cv-deck-depth-sheet {
     display: none !important;
   }
 
@@ -897,9 +983,20 @@
     display: block !important;
   }
 
-  .cv-zoom-stage {
+  .cv-deck-container,
+  .cv-page-viewport,
+  .cv-page-inner-mask {
     width: 100% !important;
     height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    box-shadow: none !important;
+  }
+
+  .cv-page-slider {
+    transform: none !important;
+    transition: none !important;
   }
 
   .cv-sheet {
