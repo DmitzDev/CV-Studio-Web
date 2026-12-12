@@ -6,9 +6,7 @@ import {
     Globe,
     ZoomIn,
     ZoomOut,
-    Maximize2,
-    ChevronLeft,
-    ChevronRight
+    Maximize2
 } from 'lucide-react';
 import { getTrackConfig } from '../../data/careerTracks';
 import './Preview.css';
@@ -520,69 +518,39 @@ function Preview({ profile }) {
 
     return (
         <div className="preview-panel" ref={panelRef}>
-            <div className="preview-toolbar">
-                <span className="preview-paper-tag" title="Standard A4 (210mm × 297mm)">A4</span>
-                {!isMobile && (
-                    <>
-                        <button
-                            type="button"
-                            className="preview-zoom-btn"
-                            onClick={() => handleZoomStep(-0.1)}
-                            title="Zoom out"
-                            aria-label="Zoom out"
-                        >
-                            <ZoomOut size={14} />
-                        </button>
-                        <span className="preview-zoom-value">{Math.round(activeScale * 100)}%</span>
-                        <button
-                            type="button"
-                            className="preview-zoom-btn"
-                            onClick={() => handleZoomStep(0.1)}
-                            title="Zoom in"
-                            aria-label="Zoom in"
-                        >
-                            <ZoomIn size={14} />
-                        </button>
-                        <button
-                            type="button"
-                            className={`preview-zoom-fit ${zoomMode === 'fit' ? 'active' : ''}`}
-                            onClick={() => setZoomMode(zoomMode === 'fit' ? 1 : 'fit')}
-                            title={zoomMode === 'fit' ? 'Switch to 100% actual size' : 'Fit page to screen'}
-                        >
-                            <Maximize2 size={12} />
-                            <span>{zoomMode === 'fit' ? 'Fit' : '100%'}</span>
-                        </button>
-                    </>
-                )}
-
-                {totalPages > 1 && (
-                    <div className="preview-page-controls">
-                        <button
-                            type="button"
-                            className="preview-zoom-btn"
-                            onClick={() => goToPage(safePage - 1)}
-                            disabled={safePage <= 1}
-                            title="Previous page"
-                            aria-label="Previous page"
-                        >
-                            <ChevronLeft size={15} />
-                        </button>
-                        <span className="preview-page-indicator">
-                            Page {safePage} / {totalPages}
-                        </span>
-                        <button
-                            type="button"
-                            className="preview-zoom-btn"
-                            onClick={() => goToPage(safePage + 1)}
-                            disabled={safePage >= totalPages}
-                            title="Next page"
-                            aria-label="Next page"
-                        >
-                            <ChevronRight size={15} />
-                        </button>
-                    </div>
-                )}
-            </div>
+            {!isMobile && (
+                <div className="preview-toolbar">
+                    <span className="preview-paper-tag" title="Standard A4 (210mm × 297mm)">A4</span>
+                    <button
+                        type="button"
+                        className="preview-zoom-btn"
+                        onClick={() => handleZoomStep(-0.1)}
+                        title="Zoom out"
+                        aria-label="Zoom out"
+                    >
+                        <ZoomOut size={14} />
+                    </button>
+                    <span className="preview-zoom-value">{Math.round(activeScale * 100)}%</span>
+                    <button
+                        type="button"
+                        className="preview-zoom-btn"
+                        onClick={() => handleZoomStep(0.1)}
+                        title="Zoom in"
+                        aria-label="Zoom in"
+                    >
+                        <ZoomIn size={14} />
+                    </button>
+                    <button
+                        type="button"
+                        className={`preview-zoom-fit ${zoomMode === 'fit' ? 'active' : ''}`}
+                        onClick={() => setZoomMode(zoomMode === 'fit' ? 1 : 'fit')}
+                        title={zoomMode === 'fit' ? 'Switch to 100% actual size' : 'Fit page to screen'}
+                    >
+                        <Maximize2 size={12} />
+                        <span>{zoomMode === 'fit' ? 'Fit' : '100%'}</span>
+                    </button>
+                </div>
+            )}
 
             <div
                 className="cv-deck-container"
