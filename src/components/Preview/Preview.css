@@ -246,6 +246,39 @@
   line-height: 1.68;
 }
 
+/* Keep 2-Col sidebar & main column cleanly controlled by gap in all spacing modes */
+.cv-sheet.cv-template-two-column .cv-sidebar-rail .cv-block,
+.cv-sheet.cv-template-two-column .cv-main-column .cv-block {
+  margin-bottom: 0;
+}
+
+.cv-sheet.cv-template-two-column.cv-density-compact .cv-sidebar-rail {
+  gap: 0.9rem;
+  padding: 9mm 5.5mm 10mm 9mm;
+}
+
+.cv-sheet.cv-template-two-column.cv-density-compact .cv-main-column {
+  gap: 0.85rem;
+  padding: 9mm 11mm 10mm 9mm;
+}
+
+.cv-sheet.cv-template-two-column.cv-density-relaxed .cv-sidebar-rail {
+  gap: 1.55rem;
+  padding: 13mm 6mm 13mm 10mm;
+}
+
+.cv-sheet.cv-template-two-column.cv-density-relaxed .cv-main-column {
+  gap: 1.45rem;
+  padding: 13mm 12mm 13mm 10mm;
+}
+
+.cv-sheet.cv-template-two-column.cv-density-relaxed .cv-sidebar-rail .cv-sidebar-skills-list,
+.cv-sheet.cv-template-two-column.cv-density-relaxed .cv-sidebar-rail .cv-cert-row,
+.cv-sheet.cv-template-two-column.cv-density-relaxed .cv-sidebar-rail .cv-language-row {
+  font-size: 0.79rem;
+  line-height: 1.45;
+}
+
 .cv-sheet.cv-template-executive,
 .cv-sheet.cv-template-two-column {
   padding: 0;
