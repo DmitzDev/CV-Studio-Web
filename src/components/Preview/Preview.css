@@ -987,9 +987,18 @@
     box-shadow: none !important;
     border: none !important;
     margin: 0 !important;
-    width: 210mm !important;
+    width: 100% !important;
     min-height: auto !important;
     transform: none !important;
+    padding: 13mm 15mm !important;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  .cv-sheet p,
+  .cv-sheet li {
+    orphans: 3;
+    widows: 3;
   }
 
   .cv-sheet.cv-template-executive,
@@ -1004,10 +1013,21 @@
   }
 
   .cv-sidebar-rail {
+    padding: 12mm 6mm 12mm 10mm !important;
     border-radius: 0 !important;
   }
 
+  .cv-main-column {
+    padding: 12mm 12mm 12mm 10mm !important;
+  }
+
   .cv-header-executive {
+    padding: 11mm 15mm 9.5mm !important;
     border-radius: 0 !important;
+    margin-bottom: 0 !important;
+  }
+
+  .cv-executive-body {
+    padding: 10mm 15mm 13mm !important;
   }
 }
