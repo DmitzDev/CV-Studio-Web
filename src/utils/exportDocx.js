@@ -5,7 +5,8 @@ import {
     TextRun,
     BorderStyle,
     TabStopType,
-    TabStopPosition
+    TabStopPosition,
+    AlignmentType
 } from 'docx';
 import { getTrackConfig } from '../data/careerTracks';
 
@@ -48,6 +49,7 @@ function makeDescriptionParagraphs(text) {
         if (bulletMatch) {
             return new Paragraph({
                 bullet: { level: 0 },
+                alignment: AlignmentType.JUSTIFIED,
                 spacing: { after: 50 },
                 children: [
                     new TextRun({
@@ -60,6 +62,7 @@ function makeDescriptionParagraphs(text) {
             });
         }
         return new Paragraph({
+            alignment: AlignmentType.JUSTIFIED,
             spacing: { after: 60 },
             children: [
                 new TextRun({
@@ -199,6 +202,7 @@ export async function exportProfileToDocx(profile) {
             children.push(makeSectionHeading('Professional Profile', accentHex));
             children.push(
                 new Paragraph({
+                    alignment: AlignmentType.JUSTIFIED,
                     spacing: { after: 80 },
                     children: [
                         new TextRun({

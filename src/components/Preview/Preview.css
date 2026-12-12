@@ -566,6 +566,8 @@
   font-size: 0.9rem;
   color: var(--paper-text);
   line-height: 1.6;
+  text-align: justify;
+  text-justify: inter-word;
 }
 
 .cv-list {
@@ -613,6 +615,8 @@
   color: var(--paper-body);
   line-height: 1.55;
   margin-top: 0.22rem;
+  text-align: justify;
+  text-justify: inter-word;
 }
 
 .cv-bullet-list {
@@ -621,6 +625,8 @@
   font-size: 0.88rem;
   color: var(--paper-body);
   line-height: 1.55;
+  text-align: justify;
+  text-justify: inter-word;
 }
 
 .cv-bullet-list li {
