@@ -26,6 +26,10 @@ import { getTrackConfig } from '../../data/careerTracks';
 import { compressProfilePhoto } from '../../utils/imageCompressor';
 import './Editor.css';
 
+function createItemId() {
+    return `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+}
+
 function ItemCardActions({ title, index, total, onMoveUp, onMoveDown, onRemove, itemLabel }) {
     return (
         <div className="item-card-actions">
@@ -181,7 +185,7 @@ function Editor({
 
     // Generic list CRUD + reorder helpers
     const addListItem = (section, template) => {
-        const newItem = { id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, ...template };
+        const newItem = { id: createItemId(), ...template };
         onChangeData({
             ...data,
             [section]: [...(data[section] || []), newItem]
@@ -257,7 +261,7 @@ function Editor({
 
     const handleAddCustomItem = () => {
         const newItem = {
-            id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            id: createItemId(),
             title: '',
             subtitle: '',
             date: '',
