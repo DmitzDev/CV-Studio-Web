@@ -176,6 +176,13 @@
   background: #ffffff;
   box-shadow: var(--shadow-paper);
   touch-action: pan-y;
+  box-sizing: border-box;
+}
+
+.cv-page-inner-mask {
+  width: 100%;
+  overflow: hidden;
+  position: relative;
 }
 
 .cv-page-viewport.is-multipage {
@@ -233,9 +240,9 @@
   position: relative;
 }
 
-/* Classic (Single-Column) Balanced A4 Proportions (1:1 with @page 12mm 14mm) */
+/* Classic (Single-Column) Balanced A4 Proportions (1:1 with print 13mm 15mm) */
 .cv-sheet.cv-template-single {
-  padding: 12mm 14mm;
+  padding: 13mm 15mm;
 }
 
 .cv-sheet.cv-template-single .cv-header {
@@ -970,10 +977,12 @@
   }
 
   .cv-deck-container,
-  .cv-page-viewport {
+  .cv-page-viewport,
+  .cv-page-inner-mask {
     width: 100% !important;
     height: auto !important;
     margin: 0 !important;
+    padding: 0 !important;
     overflow: visible !important;
     box-shadow: none !important;
   }

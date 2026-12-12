@@ -34,6 +34,8 @@ function GitHubIcon({ size = 13 }) {
 
 const A4_WIDTH_PX = 794; // ~210mm at 96dpi
 const A4_HEIGHT_PX = 1123; // ~297mm at 96dpi
+const PAGE_MARGIN_Y_PX = 49; // ~13mm top/bottom print margin
+const PAGE_CONTENT_PX = A4_HEIGHT_PX - PAGE_MARGIN_Y_PX * 2; // ~1025px printable slice per page
 const SIDEBAR_SECTIONS = new Set(['skills', 'languages', 'certifications', 'references']);
 
 function safeUrl(raw) {
@@ -155,9 +157,15 @@ function Preview({ profile }) {
         return () => observer.disconnect();
     }, [profile]);
 
-    const totalPages = Math.max(1, Math.ceil((sheetHeight - 8) / A4_HEIGHT_PX));
+    const isFullBleed = template === 'executive' || template === 'two-column';
+    const sliceHeight = isFullBleed ? A4_HEIGHT_PX : PAGE_CONTENT_PX;
+    const measurableContent = isFullBleed ? sheetHeight - 8 : Math.max(1, sheetHeight - PAGE_MARGIN_Y_PX * 2 - 4);
+    const totalPages = Math.max(1, Math.ceil(measurableContent / sliceHeight));
     const safePage = Math.min(currentPage, totalPages);
     const activeScale = zoomMode === 'fit' ? fitScale : zoomMode;
+    const pageOffsetY = isFullBleed
+        ? (safePage - 1) * A4_HEIGHT_PX
+        : PAGE_MARGIN_Y_PX + (safePage - 1) * PAGE_CONTENT_PX;
 
     const goToPage = (page) => {
         const clamped = Math.min(totalPages, Math.max(1, page));
@@ -619,61 +627,70 @@ function Preview({ profile }) {
                     onTouchEnd={handleTouchEnd}
                     style={{
                         width: `${A4_WIDTH_PX * activeScale}px`,
-                        height: `${A4_HEIGHT_PX * activeScale}px`
+                        height: `${A4_HEIGHT_PX * activeScale}px`,
+                        paddingTop: isFullBleed ? 0 : `${PAGE_MARGIN_Y_PX * activeScale}px`,
+                        paddingBottom: isFullBleed ? 0 : `${PAGE_MARGIN_Y_PX * activeScale}px`
                     }}
                 >
                     <div
-                        className="cv-page-slider"
+                        className="cv-page-inner-mask"
                         style={{
-                            transform: `scale(${activeScale}) translateY(-${(safePage - 1) * A4_HEIGHT_PX}px)`,
-                            transformOrigin: 'top left'
+                            height: `${sliceHeight * activeScale}px`
                         }}
                     >
                         <div
-                            ref={sheetRef}
-                            className={`cv-sheet cv-template-${template} cv-density-${density}`}
-                            id="cv-to-print"
+                            className="cv-page-slider"
                             style={{
-                                '--cv-accent': themeColor,
-                                fontFamily: fontStack
+                                transform: `scale(${activeScale}) translateY(-${pageOffsetY}px)`,
+                                transformOrigin: 'top left'
                             }}
                         >
-                            {template === 'two-column' ? (
-                                <div className="cv-two-column-shell">
-                                    <aside className="cv-sidebar-rail">
-                                        {showPhoto && (
-                                            <div className="cv-rail-photo-wrap">
-                                                <img src={personal.photo} alt={personal.fullName || 'Profile'} className="cv-photo cv-rail-photo" />
-                                            </div>
-                                        )}
+                            <div
+                                ref={sheetRef}
+                                className={`cv-sheet cv-template-${template} cv-density-${density}`}
+                                id="cv-to-print"
+                                style={{
+                                    '--cv-accent': themeColor,
+                                    fontFamily: fontStack
+                                }}
+                            >
+                                {template === 'two-column' ? (
+                                    <div className="cv-two-column-shell">
+                                        <aside className="cv-sidebar-rail">
+                                            {showPhoto && (
+                                                <div className="cv-rail-photo-wrap">
+                                                    <img src={personal.photo} alt={personal.fullName || 'Profile'} className="cv-photo cv-rail-photo" />
+                                                </div>
+                                            )}
 
-                                        <section className="cv-rail-block">
-                                            <h2 className="cv-section-heading" style={sectionHeadingStyle}>Contact</h2>
-                                            <div className="cv-sidebar-contacts">{renderContactItems(true)}</div>
-                                        </section>
+                                            <section className="cv-rail-block">
+                                                <h2 className="cv-section-heading" style={sectionHeadingStyle}>Contact</h2>
+                                                <div className="cv-sidebar-contacts">{renderContactItems(true)}</div>
+                                            </section>
 
-                                        {sidebarKeys.map((key) => renderSectionByKey(key))}
-                                    </aside>
+                                            {sidebarKeys.map((key) => renderSectionByKey(key))}
+                                        </aside>
 
-                                    <main className="cv-main-column">
-                                        <header className="cv-two-col-header" style={{ borderColor: `${themeColor}30` }}>
-                                            <h1 className="cv-name" style={{ color: themeColor }}>
-                                                {personal.fullName || 'Your Full Name'}
-                                            </h1>
-                                            <p className="cv-title">{personal.jobTitle || 'Job Title / Specialization'}</p>
-                                        </header>
+                                        <main className="cv-main-column">
+                                            <header className="cv-two-col-header" style={{ borderColor: `${themeColor}30` }}>
+                                                <h1 className="cv-name" style={{ color: themeColor }}>
+                                                    {personal.fullName || 'Your Full Name'}
+                                                </h1>
+                                                <p className="cv-title">{personal.jobTitle || 'Job Title / Specialization'}</p>
+                                            </header>
 
-                                        {mainKeys.map((key) => renderSectionByKey(key))}
-                                    </main>
-                                </div>
-                            ) : (
-                                <>
-                                    {renderHeader()}
-                                    <div className={template === 'executive' ? 'cv-executive-body' : undefined}>
-                                        {visibleOrder.map((key) => renderSectionByKey(key))}
+                                            {mainKeys.map((key) => renderSectionByKey(key))}
+                                        </main>
                                     </div>
-                                </>
-                            )}
+                                ) : (
+                                    <>
+                                        {renderHeader()}
+                                        <div className={template === 'executive' ? 'cv-executive-body' : undefined}>
+                                            {visibleOrder.map((key) => renderSectionByKey(key))}
+                                        </div>
+                                    </>
+                                )}
+                            </div>
                         </div>
                     </div>
                 </div>
