@@ -133,6 +133,7 @@
 
 .editor-sub-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
@@ -499,6 +500,18 @@ textarea.form-control {
   .form-control {
     font-size: 16px;
     padding: 0.62rem 0.75rem;
+  }
+
+  .editor-step-footer .btn {
+    max-width: 48%;
+    font-size: 0.78rem;
+    padding: 0.5rem 0.65rem;
+  }
+
+  .editor-step-footer .btn span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 
