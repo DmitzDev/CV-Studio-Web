@@ -108,8 +108,69 @@
   white-space: nowrap;
 }
 
+/* Stacked Card-Deck A4 Viewport */
+.cv-deck-container {
+  position: relative;
+  flex-shrink: 0;
+  margin: 0.25rem 0 1.25rem;
+}
+
+.cv-deck-back-sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.14);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.22s ease, background-color 0.15s ease;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+}
+
+.cv-deck-back-sheet.is-next {
+  transform: translate(12px, 10px) rotate(0.8deg);
+}
+
+.cv-deck-back-sheet.is-next:hover {
+  transform: translate(18px, 12px) rotate(1.1deg);
+  background: #ffffff;
+}
+
+.cv-deck-back-sheet.is-prev {
+  transform: translate(-12px, 10px) rotate(-0.8deg);
+  justify-content: flex-start;
+}
+
+.cv-deck-back-sheet.is-prev:hover {
+  transform: translate(-18px, 12px) rotate(-1.1deg);
+  background: #ffffff;
+}
+
+.cv-deck-peek-label {
+  font-family: var(--font-family);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #475569;
+  padding: 0.35rem 0.6rem;
+  letter-spacing: 0.03em;
+}
+
+.cv-deck-depth-sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  transform: translate(22px, 19px) rotate(1.5deg);
+  pointer-events: none;
+}
+
 .cv-page-viewport {
   position: relative;
+  z-index: 5;
   flex-shrink: 0;
   overflow: hidden;
   background: #ffffff;
@@ -121,43 +182,38 @@
   cursor: grab;
 }
 
+.cv-page-viewport.flip-next {
+  animation: deckFlipNext 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cv-page-viewport.flip-prev {
+  animation: deckFlipPrev 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes deckFlipNext {
+  0% {
+    transform: translateX(26px) scale(0.985);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateX(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes deckFlipPrev {
+  0% {
+    transform: translateX(-26px) scale(0.985);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateX(0) scale(1);
+    opacity: 1;
+  }
+}
+
 .cv-page-slider {
   will-change: transform;
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.preview-page-dots {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.25rem;
-  border-radius: 999px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-color);
-  box-shadow: var(--shadow-sm);
-}
-
-.preview-page-dot {
-  border: none;
-  background: transparent;
-  color: var(--text-muted);
-  font-family: inherit;
-  font-size: 0.74rem;
-  font-weight: 600;
-  padding: 0.28rem 0.7rem;
-  border-radius: 999px;
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.preview-page-dot:hover {
-  color: var(--text-main);
-  background: var(--bg-hover);
-}
-
-.preview-page-dot.active {
-  background: var(--accent-color);
-  color: var(--accent-contrast);
 }
 
 /* A4 Sheet Preview — High-contrast print ink for HR & B&W office printers */
@@ -896,7 +952,8 @@
 
 @media print {
   .preview-toolbar,
-  .preview-page-dots {
+  .cv-deck-back-sheet,
+  .cv-deck-depth-sheet {
     display: none !important;
   }
 
@@ -912,9 +969,11 @@
     display: block !important;
   }
 
+  .cv-deck-container,
   .cv-page-viewport {
     width: 100% !important;
     height: auto !important;
+    margin: 0 !important;
     overflow: visible !important;
     box-shadow: none !important;
   }

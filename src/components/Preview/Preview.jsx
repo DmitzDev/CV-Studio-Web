@@ -118,6 +118,7 @@ function Preview({ profile }) {
     const [fitScale, setFitScale] = useState(1);
     const [sheetHeight, setSheetHeight] = useState(A4_HEIGHT_PX);
     const [currentPage, setCurrentPage] = useState(1);
+    const [flipAnim, setFlipAnim] = useState(''); // 'next' | 'prev' | ''
     const [isMobile, setIsMobile] = useState(() =>
         typeof window !== 'undefined' ? window.innerWidth <= 900 : false
     );
@@ -159,7 +160,11 @@ function Preview({ profile }) {
     const activeScale = zoomMode === 'fit' ? fitScale : zoomMode;
 
     const goToPage = (page) => {
-        setCurrentPage(Math.min(totalPages, Math.max(1, page)));
+        const clamped = Math.min(totalPages, Math.max(1, page));
+        if (clamped === safePage) return;
+        setFlipAnim(clamped > safePage ? 'next' : 'prev');
+        setCurrentPage(clamped);
+        setTimeout(() => setFlipAnim(''), 280);
     };
 
     const handleTouchStart = (e) => {
@@ -572,90 +577,107 @@ function Preview({ profile }) {
             </div>
 
             <div
-                className={`cv-page-viewport ${totalPages > 1 ? 'is-multipage' : ''}`}
-                onTouchStart={handleTouchStart}
-                onTouchEnd={handleTouchEnd}
+                className="cv-deck-container"
                 style={{
                     width: `${A4_WIDTH_PX * activeScale}px`,
                     height: `${A4_HEIGHT_PX * activeScale}px`
                 }}
             >
+                {/* Peeking stacked sheets behind the active page (like a deck of cards) */}
+                {totalPages > 1 && safePage < totalPages && (
+                    <button
+                        type="button"
+                        className="cv-deck-back-sheet is-next"
+                        onClick={() => goToPage(safePage + 1)}
+                        title={`Flip to Page ${safePage + 1}`}
+                        aria-label={`Flip to Page ${safePage + 1}`}
+                    >
+                        <span className="cv-deck-peek-label">Page {safePage + 1}</span>
+                    </button>
+                )}
+
+                {totalPages > 1 && safePage > 1 && (
+                    <button
+                        type="button"
+                        className="cv-deck-back-sheet is-prev"
+                        onClick={() => goToPage(safePage - 1)}
+                        title={`Back to Page ${safePage - 1}`}
+                        aria-label={`Back to Page ${safePage - 1}`}
+                    >
+                        <span className="cv-deck-peek-label">Page {safePage - 1}</span>
+                    </button>
+                )}
+
+                {/* Extra depth card when 3+ pages */}
+                {totalPages > 2 && safePage < totalPages - 1 && (
+                    <div className="cv-deck-depth-sheet" aria-hidden="true" />
+                )}
+
                 <div
-                    className="cv-page-slider"
+                    className={`cv-page-viewport ${totalPages > 1 ? 'is-multipage' : ''} ${flipAnim ? `flip-${flipAnim}` : ''}`}
+                    onTouchStart={handleTouchStart}
+                    onTouchEnd={handleTouchEnd}
                     style={{
-                        transform: `scale(${activeScale}) translateY(-${(safePage - 1) * A4_HEIGHT_PX}px)`,
-                        transformOrigin: 'top left'
+                        width: `${A4_WIDTH_PX * activeScale}px`,
+                        height: `${A4_HEIGHT_PX * activeScale}px`
                     }}
                 >
                     <div
-                        ref={sheetRef}
-                        className={`cv-sheet cv-template-${template} cv-density-${density}`}
-                        id="cv-to-print"
+                        className="cv-page-slider"
                         style={{
-                            '--cv-accent': themeColor,
-                            fontFamily: fontStack
+                            transform: `scale(${activeScale}) translateY(-${(safePage - 1) * A4_HEIGHT_PX}px)`,
+                            transformOrigin: 'top left'
                         }}
                     >
-                        {template === 'two-column' ? (
-                            <div className="cv-two-column-shell">
-                                <aside className="cv-sidebar-rail">
-                                    {showPhoto && (
-                                        <div className="cv-rail-photo-wrap">
-                                            <img src={personal.photo} alt={personal.fullName || 'Profile'} className="cv-photo cv-rail-photo" />
-                                        </div>
-                                    )}
+                        <div
+                            ref={sheetRef}
+                            className={`cv-sheet cv-template-${template} cv-density-${density}`}
+                            id="cv-to-print"
+                            style={{
+                                '--cv-accent': themeColor,
+                                fontFamily: fontStack
+                            }}
+                        >
+                            {template === 'two-column' ? (
+                                <div className="cv-two-column-shell">
+                                    <aside className="cv-sidebar-rail">
+                                        {showPhoto && (
+                                            <div className="cv-rail-photo-wrap">
+                                                <img src={personal.photo} alt={personal.fullName || 'Profile'} className="cv-photo cv-rail-photo" />
+                                            </div>
+                                        )}
 
-                                    <section className="cv-rail-block">
-                                        <h2 className="cv-section-heading" style={sectionHeadingStyle}>Contact</h2>
-                                        <div className="cv-sidebar-contacts">{renderContactItems(true)}</div>
-                                    </section>
+                                        <section className="cv-rail-block">
+                                            <h2 className="cv-section-heading" style={sectionHeadingStyle}>Contact</h2>
+                                            <div className="cv-sidebar-contacts">{renderContactItems(true)}</div>
+                                        </section>
 
-                                    {sidebarKeys.map((key) => renderSectionByKey(key))}
-                                </aside>
+                                        {sidebarKeys.map((key) => renderSectionByKey(key))}
+                                    </aside>
 
-                                <main className="cv-main-column">
-                                    <header className="cv-two-col-header" style={{ borderColor: `${themeColor}30` }}>
-                                        <h1 className="cv-name" style={{ color: themeColor }}>
-                                            {personal.fullName || 'Your Full Name'}
-                                        </h1>
-                                        <p className="cv-title">{personal.jobTitle || 'Job Title / Specialization'}</p>
-                                    </header>
+                                    <main className="cv-main-column">
+                                        <header className="cv-two-col-header" style={{ borderColor: `${themeColor}30` }}>
+                                            <h1 className="cv-name" style={{ color: themeColor }}>
+                                                {personal.fullName || 'Your Full Name'}
+                                            </h1>
+                                            <p className="cv-title">{personal.jobTitle || 'Job Title / Specialization'}</p>
+                                        </header>
 
-                                    {mainKeys.map((key) => renderSectionByKey(key))}
-                                </main>
-                            </div>
-                        ) : (
-                            <>
-                                {renderHeader()}
-                                <div className={template === 'executive' ? 'cv-executive-body' : undefined}>
-                                    {visibleOrder.map((key) => renderSectionByKey(key))}
+                                        {mainKeys.map((key) => renderSectionByKey(key))}
+                                    </main>
                                 </div>
-                            </>
-                        )}
+                            ) : (
+                                <>
+                                    {renderHeader()}
+                                    <div className={template === 'executive' ? 'cv-executive-body' : undefined}>
+                                        {visibleOrder.map((key) => renderSectionByKey(key))}
+                                    </div>
+                                </>
+                            )}
+                        </div>
                     </div>
                 </div>
             </div>
-
-            {totalPages > 1 && (
-                <div className="preview-page-dots" role="tablist" aria-label="CV pages">
-                    {Array.from({ length: totalPages }, (_, i) => {
-                        const pageNum = i + 1;
-                        return (
-                            <button
-                                key={pageNum}
-                                type="button"
-                                role="tab"
-                                aria-selected={safePage === pageNum}
-                                className={`preview-page-dot ${safePage === pageNum ? 'active' : ''}`}
-                                onClick={() => goToPage(pageNum)}
-                                title={`Go to Page ${pageNum}`}
-                            >
-                                Page {pageNum}
-                            </button>
-                        );
-                    })}
-                </div>
-            )}
         </div>
     );
 }
