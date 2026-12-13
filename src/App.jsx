@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { PenTool, Eye } from 'lucide-react';
 import Navbar from './components/Navbar/Navbar';
 import Editor from './components/Editor/Editor';
@@ -38,6 +38,7 @@ function App() {
   const [toasts, setToasts] = useState([]);
   const [isResetModalOpen, setIsResetModalOpen] = useState(false);
   const [isCVManagerOpen, setIsCVManagerOpen] = useState(false);
+  const previewPagesRef = useRef(1);
   const [trackPickerState, setTrackPickerState] = useState({
     isOpen: initialStore.isFirstVisit,
     mode: 'onboarding' // 'onboarding' | 'create' | 'switch'
@@ -193,7 +194,7 @@ function App() {
   const handleDownloadPDF = async () => {
     try {
       const { exportProfileToPdf } = await import('./utils/exportPdf');
-      await exportProfileToPdf(activeProfile);
+      await exportProfileToPdf(activeProfile, previewPagesRef.current);
       showToast('A4 PDF resume downloaded!');
     } catch {
       showToast('Could not generate PDF. Please try again.', 'error');
@@ -307,7 +308,12 @@ function App() {
           onOpenTrackPicker={() => setTrackPickerState({ isOpen: true, mode: 'switch' })}
           onNotify={showToast}
         />
-        <Preview profile={activeProfile} />
+        <Preview
+          profile={activeProfile}
+          onPageCountChange={(count) => {
+            previewPagesRef.current = count;
+          }}
+        />
       </main>
 
       {/* Mobile Bottom Tab Switcher */}

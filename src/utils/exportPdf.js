@@ -19,46 +19,59 @@ function stripProtocol(url) {
     return (url || '').replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '');
 }
 
-function getDensityScale(density) {
-    if (density === 'compact') {
-        return {
-            marginX: 15,
-            marginY: 13,
-            bodyPt: 9.5,
-            subPt: 9.6,
-            titlePt: 10.6,
-            headingPt: 9.1,
-            namePt: 21,
-            lineH: 4.55,
-            blockGap: 4.8,
-            itemGap: 3.1
-        };
-    }
-    if (density === 'relaxed') {
-        return {
-            marginX: 16,
-            marginY: 16,
-            bodyPt: 11.2,
-            subPt: 10.4,
-            titlePt: 11.6,
-            headingPt: 10,
-            namePt: 25,
-            lineH: 6.1,
-            blockGap: 8.5,
-            itemGap: 5.2
-        };
-    }
+function getDensityScale(density, factor = 1) {
+    const base =
+        density === 'compact'
+            ? {
+                  marginX: 15,
+                  marginY: 12.5,
+                  bodyPt: 9.5,
+                  subPt: 9.5,
+                  titlePt: 10.5,
+                  headingPt: 9.0,
+                  namePt: 20.5,
+                  lineH: 4.5,
+                  blockGap: 4.6,
+                  itemGap: 3.0
+              }
+            : density === 'relaxed'
+            ? {
+                  marginX: 16,
+                  marginY: 15,
+                  bodyPt: 11.0,
+                  subPt: 10.3,
+                  titlePt: 11.4,
+                  headingPt: 9.8,
+                  namePt: 24,
+                  lineH: 5.9,
+                  blockGap: 8.0,
+                  itemGap: 4.8
+              }
+            : {
+                  marginX: 15,
+                  marginY: 13,
+                  bodyPt: 10.3,
+                  subPt: 10.0,
+                  titlePt: 11.0,
+                  headingPt: 9.6,
+                  namePt: 23,
+                  lineH: 5.3,
+                  blockGap: 6.0,
+                  itemGap: 3.8
+              };
+
+    if (factor === 1) return base;
     return {
-        marginX: 15,
-        marginY: 13,
-        bodyPt: 10.4,
-        subPt: 10.1,
-        titlePt: 11.2,
-        headingPt: 9.8,
-        namePt: 24,
-        lineH: 5.45,
-        blockGap: 6.2,
-        itemGap: 4.0
+        marginX: base.marginX,
+        marginY: Math.max(9.5, base.marginY * Math.min(1.08, Math.max(0.82, factor))),
+        bodyPt: base.bodyPt * factor,
+        subPt: base.subPt * factor,
+        titlePt: base.titlePt * factor,
+        headingPt: base.headingPt * factor,
+        namePt: base.namePt * Math.min(1.05, Math.max(0.88, factor)),
+        lineH: base.lineH * factor,
+        blockGap: base.blockGap * factor,
+        itemGap: base.itemGap * factor
     };
 }
 
@@ -87,7 +100,7 @@ function drawPhotoIfPresent(doc, photo, x, y, size) {
     }
 }
 
-export async function exportProfileToPdf(profile) {
+function buildPdfDocument(profile, factor = 1) {
     const {
         data,
         template = 'single',
@@ -100,7 +113,7 @@ export async function exportProfileToPdf(profile) {
 
     const track = getTrackConfig(trackId);
     const pdfFont = font === 'serif' ? 'times' : 'helvetica';
-    const scale = getDensityScale(density);
+    const scale = getDensityScale(density, factor);
 
     const {
         personal = {},
@@ -779,6 +792,34 @@ export async function exportProfileToPdf(profile) {
         }
     }
 
+    return doc;
+}
+
+export async function exportProfileToPdf(profile, targetPages = null) {
+    let doc = buildPdfDocument(profile, 1);
+
+    // Auto-calibrate scale if PDF page count drifts from Live Preview page count
+    if (typeof targetPages === 'number' && targetPages >= 1) {
+        let pages = doc.getNumberOfPages();
+
+        if (pages > targetPages) {
+            for (const factor of [0.95, 0.91, 0.87, 0.83, 0.79, 0.75]) {
+                const candidate = buildPdfDocument(profile, factor);
+                doc = candidate;
+                pages = candidate.getNumberOfPages();
+                if (pages <= targetPages) break;
+            }
+        } else if (pages < targetPages) {
+            for (const factor of [1.05, 1.1, 1.15, 1.2]) {
+                const candidate = buildPdfDocument(profile, factor);
+                doc = candidate;
+                pages = candidate.getNumberOfPages();
+                if (pages >= targetPages) break;
+            }
+        }
+    }
+
+    const personal = profile?.data?.personal || {};
     const cleanName = (personal.fullName || profile.name || 'CV')
         .trim()
         .replace(/[^\w\s-]/g, '')
