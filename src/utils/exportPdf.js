@@ -73,17 +73,17 @@ export async function exportProfileToPdf(profile, targetPages = null) {
     const template = profile?.template || 'single';
     const isFullBleed = template === 'executive' || template === 'two-column';
 
-    // Mount an unscaled 1:1 A4 clone off-screen so zoom level & mobile viewports
-    // never distort or clip the exported PDF.
+    // Mount an unscaled 1:1 A4 clone behind the app at (0, 0) so html2canvas
+    // captures cleanly at full 794px width without viewport-clipping or zoom distortion.
     const host = document.createElement('div');
     host.setAttribute('aria-hidden', 'true');
     Object.assign(host.style, {
         position: 'fixed',
-        left: '-99999px',
+        left: '0',
         top: '0',
         width: `${A4_WIDTH_PX}px`,
         background: '#ffffff',
-        zIndex: '-1',
+        zIndex: '-9999',
         pointerEvents: 'none',
         overflow: 'visible'
     });
@@ -128,15 +128,30 @@ export async function exportProfileToPdf(profile, targetPages = null) {
             }
         }
 
-        const fullCanvas = await html2canvas(clone, {
+        const renderCanvas =
+            typeof html2canvas === 'function' ? html2canvas : html2canvas?.default;
+        if (typeof renderCanvas !== 'function') {
+            throw new Error('PDF renderer failed to load. Please refresh the page.');
+        }
+
+        const fullCanvas = await renderCanvas(clone, {
             scale: RENDER_SCALE,
             useCORS: true,
-            allowTaint: true,
+            allowTaint: false,
             backgroundColor: '#ffffff',
             width: A4_WIDTH_PX,
+            height: clone.scrollHeight || A4_HEIGHT_PX,
             windowWidth: A4_WIDTH_PX,
+            x: 0,
+            y: 0,
+            scrollX: 0,
+            scrollY: 0,
             logging: false
         });
+
+        if (!fullCanvas || fullCanvas.width === 0 || fullCanvas.height === 0) {
+            throw new Error('Captured CV canvas was empty.');
+        }
 
         const doc = new jsPDF({
             orientation: 'portrait',

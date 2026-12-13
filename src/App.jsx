@@ -193,11 +193,13 @@ function App() {
 
   const handleDownloadPDF = async () => {
     try {
+      showToast('Generating A4 PDF...', 'info');
       const { exportProfileToPdf } = await import('./utils/exportPdf');
       await exportProfileToPdf(activeProfile, previewPagesRef.current);
       showToast('A4 PDF resume downloaded!');
-    } catch {
-      showToast('Could not generate PDF. Please try again.', 'error');
+    } catch (err) {
+      console.error('[PDF Export Error]', err);
+      showToast(err?.message || 'Could not generate PDF. Please refresh and try again.', 'error');
     }
   };
 
