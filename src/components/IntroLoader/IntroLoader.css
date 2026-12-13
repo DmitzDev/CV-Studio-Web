@@ -4,6 +4,8 @@
 .intro-splash {
   position: fixed;
   inset: 0;
+  height: 100vh;
+  height: 100dvh;
   z-index: 9999;
   background-color: #0e1015;
   background-image:
@@ -14,7 +16,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1.5rem;
+  padding: calc(1.5rem + env(safe-area-inset-top, 0px)) 1.5rem calc(3.5rem + env(safe-area-inset-bottom, 0px));
   opacity: 1;
   transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1),
               transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
@@ -146,11 +148,11 @@
 }
 
 .paper-logo-stamp {
-  width: 20px;
-  height: 20px;
-  border-radius: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
   border: 1px solid #e2e8f0;
-  background: #f8fafc;
+  background: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -160,8 +162,8 @@
 }
 
 .paper-logo-stamp img {
-  width: 14px;
-  height: 14px;
+  width: 17px;
+  height: 17px;
   object-fit: contain;
   display: block;
 }
@@ -387,6 +389,88 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+/* MD Signature Footer */
+.intro-md-footer {
+  position: absolute;
+  bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.38rem 0.85rem 0.38rem 0.45rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  white-space: nowrap;
+  animation: fadeUpSoft 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.35s both;
+}
+
+.intro-md-badge {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.intro-md-logo {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  display: block;
+}
+
+.intro-md-text {
+  font-size: 0.74rem;
+  color: #94a3b8;
+  letter-spacing: 0.02em;
+}
+
+.intro-md-text strong {
+  color: #f8fafc;
+  font-weight: 600;
+}
+
+@media screen and (max-width: 600px), screen and (max-height: 640px) {
+  .intro-crop {
+    width: 12px;
+    height: 12px;
+  }
+
+  .intro-crop.tl { top: 14px; left: 14px; }
+  .intro-crop.tr { top: 14px; right: 14px; }
+  .intro-crop.bl { bottom: 14px; left: 14px; }
+  .intro-crop.br { bottom: 14px; right: 14px; }
+
+  .intro-skip {
+    top: calc(1rem + env(safe-area-inset-top, 0px));
+    right: 1.25rem;
+  }
+
+  .intro-stage {
+    max-width: 250px;
+    gap: 1.2rem;
+  }
+
+  .intro-paper-stack {
+    width: 98px;
+    height: 134px;
+  }
+
+  .intro-title {
+    font-size: 1.38rem;
+  }
+
+  .intro-tagline {
+    font-size: 0.65rem;
   }
 }
 

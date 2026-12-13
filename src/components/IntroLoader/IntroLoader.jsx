@@ -124,9 +124,7 @@ function IntroLoader({ onFinish }) {
                     <div className="intro-title-mask">
                         <h1 className="intro-title">CV Studio</h1>
                     </div>
-                    <p className="intro-tagline">
-                        A4 Resume Workspace <span className="intro-dot">•</span> MitchDev
-                    </p>
+                    <p className="intro-tagline">A4 Resume Workspace</p>
                 </div>
 
                 {/* Precision Ink Progress Rule */}
@@ -142,6 +140,16 @@ function IntroLoader({ onFinish }) {
                         <span className="intro-pct">{String(pct).padStart(2, '0')}%</span>
                     </div>
                 </div>
+            </div>
+
+            {/* MD Signature Footer */}
+            <div className="intro-md-footer">
+                <span className="intro-md-badge">
+                    <img src="/MDLogo.png" alt="MD Logo" className="intro-md-logo" />
+                </span>
+                <span className="intro-md-text">
+                    Crafted by <strong>MitchDev</strong>
+                </span>
             </div>
         </div>
     );
