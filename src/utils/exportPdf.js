@@ -22,43 +22,43 @@ function stripProtocol(url) {
 function getDensityScale(density) {
     if (density === 'compact') {
         return {
-            marginX: 14,
-            marginY: 11,
-            bodyPt: 9.2,
-            subPt: 9.2,
-            titlePt: 10.2,
-            headingPt: 8.8,
-            namePt: 19,
-            lineH: 4.15,
-            blockGap: 4.5,
-            itemGap: 2.8
+            marginX: 15,
+            marginY: 13,
+            bodyPt: 9.5,
+            subPt: 9.6,
+            titlePt: 10.6,
+            headingPt: 9.1,
+            namePt: 21,
+            lineH: 4.55,
+            blockGap: 4.8,
+            itemGap: 3.1
         };
     }
     if (density === 'relaxed') {
         return {
             marginX: 16,
-            marginY: 15,
-            bodyPt: 10.5,
-            subPt: 10,
-            titlePt: 11.2,
-            headingPt: 9.6,
-            namePt: 22.5,
-            lineH: 5.1,
-            blockGap: 7.5,
-            itemGap: 4.4
+            marginY: 16,
+            bodyPt: 11.2,
+            subPt: 10.4,
+            titlePt: 11.6,
+            headingPt: 10,
+            namePt: 25,
+            lineH: 6.1,
+            blockGap: 8.5,
+            itemGap: 5.2
         };
     }
     return {
         marginX: 15,
         marginY: 13,
-        bodyPt: 9.8,
-        subPt: 9.5,
-        titlePt: 10.6,
-        headingPt: 9.2,
-        namePt: 21,
-        lineH: 4.6,
-        blockGap: 5.8,
-        itemGap: 3.5
+        bodyPt: 10.4,
+        subPt: 10.1,
+        titlePt: 11.2,
+        headingPt: 9.8,
+        namePt: 24,
+        lineH: 5.45,
+        blockGap: 6.2,
+        itemGap: 4.0
     };
 }
 
