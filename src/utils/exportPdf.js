@@ -149,16 +149,56 @@ function buildPdfDocument(profile, factor = 1) {
         const lines = doc.splitTextToSize(text, maxW);
         let curY = y;
         lines.forEach((line, idx) => {
+            const trimmed = line.trim();
             const isLast = idx === lines.length - 1;
-            const words = line.trim().split(/\s+/);
+            const words = trimmed.split(/\s+/).filter(Boolean);
+
             if (!isLast && words.length > 1) {
-                doc.text(line, x, curY, { maxWidth: maxW, align: 'justify' });
+                const wordWidths = words.map((w) => doc.getTextWidth(w));
+                const totalWordW = wordWidths.reduce((sum, w) => sum + w, 0);
+                const gap = (maxW - totalWordW) / (words.length - 1);
+
+                // Only justify when gap is sane and guaranteed to stay inside maxW
+                if (gap > 0 && gap <= maxW * 0.16) {
+                    let wx = x;
+                    words.forEach((word, wIdx) => {
+                        doc.text(word, wx, curY);
+                        wx += wordWidths[wIdx] + gap;
+                    });
+                } else {
+                    doc.text(trimmed, x, curY);
+                }
             } else {
-                doc.text(line, x, curY);
+                doc.text(trimmed, x, curY);
             }
             curY += lineH;
         });
         return curY;
+    };
+
+    const wrapContactLines = (items, maxW) => {
+        const sep = '  •  ';
+        const sepW = doc.getTextWidth(sep);
+        const result = [];
+        let current = '';
+        let currentW = 0;
+
+        for (const item of items) {
+            const itemW = doc.getTextWidth(item);
+            if (!current) {
+                current = item;
+                currentW = itemW;
+            } else if (currentW + sepW + itemW <= maxW) {
+                current += sep + item;
+                currentW += sepW + itemW;
+            } else {
+                result.push(current);
+                current = item;
+                currentW = itemW;
+            }
+        }
+        if (current) result.push(current);
+        return result;
     };
 
     // =========================================================================
@@ -346,6 +386,8 @@ function buildPdfDocument(profile, factor = 1) {
             const entries = parseDescriptionLines(text);
             for (const entry of entries) {
                 const indent = entry.bullet ? 4.2 : 0;
+                doc.setFont(pdfFont, 'normal');
+                doc.setFontSize(scale.bodyPt);
                 const wrapped = doc.splitTextToSize(entry.text, mainW - indent);
                 ensureMainSpace(wrapped.length * scale.lineH + 2);
                 if (entry.bullet) {
@@ -367,6 +409,8 @@ function buildPdfDocument(profile, factor = 1) {
                 my += scale.blockGap;
             } else if (key === 'experience' && experience.length > 0) {
                 drawMainHeading('Work Experience');
+                const titleStep = Math.max(4.4, scale.lineH * 0.92);
+                const subStep = Math.max(4.6, scale.lineH * 0.98);
                 for (const item of experience) {
                     ensureMainSpace(14);
                     doc.setFont(pdfFont, 'bold');
@@ -380,14 +424,14 @@ function buildPdfDocument(profile, factor = 1) {
                         doc.setTextColor(...INK.muted);
                         doc.text(dateStr, PAGE_W - 12, my, { align: 'right' });
                     }
-                    my += 4.2;
+                    my += titleStep;
                     const sub = [item.company, item.location].filter(Boolean).join(' • ');
                     if (sub) {
                         doc.setFont(pdfFont, 'bold');
                         doc.setFontSize(scale.subPt);
                         doc.setTextColor(...INK.sub);
                         doc.text(sub, mainX, my);
-                        my += 4.2;
+                        my += subStep;
                     }
                     drawMainDesc(item.description);
                     my += scale.itemGap;
@@ -395,19 +439,22 @@ function buildPdfDocument(profile, factor = 1) {
                 my += scale.blockGap - scale.itemGap;
             } else if (key === 'projects' && projects.length > 0) {
                 drawMainHeading(track.placeholders?.projectLabel || 'Featured Projects');
+                const titleStep = Math.max(4.8, scale.lineH * 0.98);
                 for (const item of projects) {
                     ensureMainSpace(12);
                     doc.setFont(pdfFont, 'bold');
                     doc.setFontSize(scale.titlePt);
                     doc.setTextColor(...INK.dark);
                     doc.text(item.name || 'Untitled Project', mainX, my);
-                    my += 4.3;
+                    my += titleStep;
                     drawMainDesc(item.description);
                     my += scale.itemGap;
                 }
                 my += scale.blockGap - scale.itemGap;
             } else if (key === 'education' && education.length > 0) {
                 drawMainHeading('Education');
+                const titleStep = Math.max(4.4, scale.lineH * 0.92);
+                const subStep = Math.max(4.6, scale.lineH * 0.98);
                 for (const item of education) {
                     ensureMainSpace(14);
                     doc.setFont(pdfFont, 'bold');
@@ -421,14 +468,14 @@ function buildPdfDocument(profile, factor = 1) {
                         doc.setTextColor(...INK.muted);
                         doc.text(dateStr, PAGE_W - 12, my, { align: 'right' });
                     }
-                    my += 4.2;
+                    my += titleStep;
                     const sub = [item.degree, item.location].filter(Boolean).join(' • ');
                     if (sub) {
                         doc.setFont(pdfFont, 'bold');
                         doc.setFontSize(scale.subPt);
                         doc.setTextColor(...INK.sub);
                         doc.text(sub, mainX, my);
-                        my += 4.2;
+                        my += subStep;
                     }
                     drawMainDesc(item.description);
                     my += scale.itemGap;
@@ -436,6 +483,8 @@ function buildPdfDocument(profile, factor = 1) {
                 my += scale.blockGap - scale.itemGap;
             } else if (key === 'custom' && (customSection.items || []).length > 0) {
                 drawMainHeading(customSection.title || 'Additional Information');
+                const titleStep = Math.max(4.4, scale.lineH * 0.92);
+                const subStep = Math.max(4.6, scale.lineH * 0.98);
                 for (const item of customSection.items) {
                     ensureMainSpace(12);
                     doc.setFont(pdfFont, 'bold');
@@ -448,13 +497,13 @@ function buildPdfDocument(profile, factor = 1) {
                         doc.setTextColor(...INK.muted);
                         doc.text(item.date, PAGE_W - 12, my, { align: 'right' });
                     }
-                    my += 4.2;
+                    my += titleStep;
                     if (item.subtitle) {
                         doc.setFont(pdfFont, 'bold');
                         doc.setFontSize(scale.subPt);
                         doc.setTextColor(...INK.sub);
                         doc.text(item.subtitle, mainX, my);
-                        my += 4.2;
+                        my += subStep;
                     }
                     drawMainDesc(item.description);
                     my += scale.itemGap;
@@ -481,10 +530,14 @@ function buildPdfDocument(profile, factor = 1) {
 
         // --- HEADER ---
         if (template === 'executive') {
-            const bannerH = showPhoto ? 34 : 29;
+            const textMaxW = showPhoto ? contentW - 28 : contentW;
+            doc.setFont(pdfFont, 'normal');
+            doc.setFontSize(8.5);
+            const contactLines = contacts.length > 0 ? wrapContactLines(contacts, textMaxW) : [];
+            const bannerH = Math.max(showPhoto ? 34 : 29, 25 + contactLines.length * 4.2);
+
             doc.setFillColor(...INK.dark);
             doc.rect(0, 0, PAGE_W, bannerH, 'F');
-            const textMaxW = showPhoto ? contentW - 26 : contentW;
 
             doc.setFont(pdfFont, 'bold');
             doc.setFontSize(scale.namePt);
@@ -498,12 +551,15 @@ function buildPdfDocument(profile, factor = 1) {
                 doc.text(personal.jobTitle.toUpperCase(), mx, 18);
             }
 
-            if (contacts.length > 0) {
+            if (contactLines.length > 0) {
                 doc.setFont(pdfFont, 'normal');
                 doc.setFontSize(8.5);
                 doc.setTextColor(241, 245, 249);
-                const contactLines = doc.splitTextToSize(contacts.join('   •   '), textMaxW);
-                doc.text(contactLines, mx, 23.5);
+                let cy = 23.5;
+                for (const cLine of contactLines) {
+                    doc.text(cLine, mx, cy);
+                    cy += 4.0;
+                }
             }
 
             if (showPhoto) {
@@ -534,9 +590,12 @@ function buildPdfDocument(profile, factor = 1) {
                 doc.setFont(pdfFont, 'normal');
                 doc.setFontSize(8.6);
                 doc.setTextColor(...INK.muted);
-                const cLines = doc.splitTextToSize(contacts.join('   •   '), contentW);
-                doc.text(cLines, PAGE_W / 2, y, { align: 'center' });
-                y += cLines.length * 4 + 2;
+                const cLines = wrapContactLines(contacts, contentW);
+                for (const cLine of cLines) {
+                    doc.text(cLine, PAGE_W / 2, y, { align: 'center' });
+                    y += 4.1;
+                }
+                y += 1.5;
             }
             doc.setDrawColor(...INK.border);
             doc.setLineWidth(0.45);
@@ -544,7 +603,7 @@ function buildPdfDocument(profile, factor = 1) {
             y += scale.blockGap + 2;
         } else {
             // Classic
-            const textMaxW = showPhoto ? contentW - 26 : contentW;
+            const textMaxW = showPhoto ? contentW - 28 : contentW;
             const startY = y;
             y += 5;
 
@@ -552,7 +611,7 @@ function buildPdfDocument(profile, factor = 1) {
             doc.setFontSize(scale.namePt);
             doc.setTextColor(...INK.dark);
             doc.text(personal.fullName || 'Your Full Name', mx, y);
-            y += 6;
+            y += 6.2;
 
             if (personal.jobTitle) {
                 doc.setFont(pdfFont, 'normal');
@@ -566,9 +625,12 @@ function buildPdfDocument(profile, factor = 1) {
                 doc.setFont(pdfFont, 'normal');
                 doc.setFontSize(8.6);
                 doc.setTextColor(...INK.muted);
-                const cLines = doc.splitTextToSize(contacts.join('   •   '), textMaxW);
-                doc.text(cLines, mx, y);
-                y += cLines.length * 4 + 1.5;
+                const cLines = wrapContactLines(contacts, textMaxW);
+                for (const cLine of cLines) {
+                    doc.text(cLine, mx, y);
+                    y += 4.1;
+                }
+                y += 1;
             }
 
             if (showPhoto) {
@@ -607,6 +669,8 @@ function buildPdfDocument(profile, factor = 1) {
             const entries = parseDescriptionLines(text);
             for (const entry of entries) {
                 const indent = entry.bullet ? 4.5 : 0;
+                doc.setFont(pdfFont, 'normal');
+                doc.setFontSize(scale.bodyPt);
                 const wrapped = doc.splitTextToSize(entry.text, contentW - indent);
                 ensureSpace(wrapped.length * scale.lineH + 2);
                 if (entry.bullet) {
@@ -627,6 +691,8 @@ function buildPdfDocument(profile, factor = 1) {
                 y += scale.blockGap;
             } else if (key === 'experience' && experience.length > 0) {
                 drawHeading('Work Experience');
+                const titleStep = Math.max(4.4, scale.lineH * 0.92);
+                const subStep = Math.max(4.6, scale.lineH * 0.98);
                 for (const item of experience) {
                     ensureSpace(14);
                     doc.setFont(pdfFont, 'bold');
@@ -640,14 +706,14 @@ function buildPdfDocument(profile, factor = 1) {
                         doc.setTextColor(...INK.muted);
                         doc.text(dateStr, PAGE_W - mx, y, { align: 'right' });
                     }
-                    y += 4.2;
+                    y += titleStep;
                     const sub = [item.company, item.location].filter(Boolean).join(' • ');
                     if (sub) {
                         doc.setFont(pdfFont, 'bold');
                         doc.setFontSize(scale.subPt);
                         doc.setTextColor(...INK.sub);
                         doc.text(sub, mx, y);
-                        y += 4.2;
+                        y += subStep;
                     }
                     drawDesc(item.description);
                     y += scale.itemGap;
@@ -655,19 +721,22 @@ function buildPdfDocument(profile, factor = 1) {
                 y += scale.blockGap - scale.itemGap;
             } else if (key === 'projects' && projects.length > 0) {
                 drawHeading(track.placeholders?.projectLabel || 'Featured Projects');
+                const titleStep = Math.max(4.8, scale.lineH * 0.98);
                 for (const item of projects) {
                     ensureSpace(12);
                     doc.setFont(pdfFont, 'bold');
                     doc.setFontSize(scale.titlePt);
                     doc.setTextColor(...INK.dark);
                     doc.text(item.name || 'Untitled Project', mx, y);
-                    y += 4.3;
+                    y += titleStep;
                     drawDesc(item.description);
                     y += scale.itemGap;
                 }
                 y += scale.blockGap - scale.itemGap;
             } else if (key === 'education' && education.length > 0) {
                 drawHeading('Education');
+                const titleStep = Math.max(4.4, scale.lineH * 0.92);
+                const subStep = Math.max(4.6, scale.lineH * 0.98);
                 for (const item of education) {
                     ensureSpace(14);
                     doc.setFont(pdfFont, 'bold');
@@ -681,14 +750,14 @@ function buildPdfDocument(profile, factor = 1) {
                         doc.setTextColor(...INK.muted);
                         doc.text(dateStr, PAGE_W - mx, y, { align: 'right' });
                     }
-                    y += 4.2;
+                    y += titleStep;
                     const sub = [item.degree, item.location].filter(Boolean).join(' • ');
                     if (sub) {
                         doc.setFont(pdfFont, 'bold');
                         doc.setFontSize(scale.subPt);
                         doc.setTextColor(...INK.sub);
                         doc.text(sub, mx, y);
-                        y += 4.2;
+                        y += subStep;
                     }
                     drawDesc(item.description);
                     y += scale.itemGap;
@@ -707,7 +776,7 @@ function buildPdfDocument(profile, factor = 1) {
                 drawHeading('Certifications & Licenses');
                 for (const cert of certifications) {
                     ensureSpace(7);
-                    const nameStr = cert.name || '';
+                    const nameStr = (cert.name || '').trim();
                     doc.setFont(pdfFont, 'bold');
                     doc.setFontSize(scale.bodyPt);
                     doc.setTextColor(...INK.dark);
@@ -716,9 +785,16 @@ function buildPdfDocument(profile, factor = 1) {
                     const meta = [cert.issuer, cert.date].filter(Boolean).join(' • ');
                     if (meta) {
                         doc.setFont(pdfFont, 'normal');
-                        doc.setFontSize(scale.bodyPt - 0.5);
+                        doc.setFontSize(scale.bodyPt - 0.4);
                         doc.setTextColor(...INK.muted);
-                        doc.text(`   ${meta}`, mx + nameW, y);
+                        const metaX = mx + nameW + 3.5;
+                        const remainingW = PAGE_W - mx - metaX;
+                        if (doc.getTextWidth(meta) <= remainingW) {
+                            doc.text(meta, metaX, y);
+                        } else {
+                            y += scale.lineH * 0.9;
+                            doc.text(meta, mx, y);
+                        }
                     }
                     y += scale.lineH + 0.6;
                 }
