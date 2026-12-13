@@ -22,13 +22,7 @@ import './App.css';
 function App() {
   const initialStore = useMemo(() => loadInitialProfiles(), []);
 
-  const [isLoading, setIsLoading] = useState(() => {
-    try {
-      return !sessionStorage.getItem('cv_studio_intro_seen');
-    } catch {
-      return true;
-    }
-  });
+  const [isLoading, setIsLoading] = useState(true);
 
   const [workspaceTheme, setWorkspaceTheme] = useState(() => {
     try {
@@ -96,9 +90,6 @@ function App() {
   );
 
   const handleIntroFinish = useCallback(() => {
-    try {
-      sessionStorage.setItem('cv_studio_intro_seen', '1');
-    } catch { /* ignore */ }
     setIsLoading(false);
   }, []);
 
