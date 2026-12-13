@@ -85,7 +85,7 @@ function renderDescription(text) {
     );
 }
 
-function Preview({ profile }) {
+function Preview({ profile, onPageCountChange }) {
     const {
         data,
         template = 'single',
@@ -157,9 +157,13 @@ function Preview({ profile }) {
 
     const isFullBleed = template === 'executive' || template === 'two-column';
     const sliceHeight = isFullBleed ? A4_HEIGHT_PX : PAGE_CONTENT_PX;
-    const measurableContent = isFullBleed ? sheetHeight - 8 : Math.max(1, sheetHeight - PAGE_MARGIN_Y_PX * 2 - 4);
+    const measurableContent = isFullBleed ? sheetHeight - 14 : Math.max(1, sheetHeight - PAGE_MARGIN_Y_PX * 2 - 14);
     const totalPages = Math.max(1, Math.ceil(measurableContent / sliceHeight));
     const safePage = Math.min(currentPage, totalPages);
+
+    useEffect(() => {
+        if (onPageCountChange) onPageCountChange(totalPages);
+    }, [totalPages, onPageCountChange]);
     const activeScale = zoomMode === 'fit' ? fitScale : zoomMode;
     const pageOffsetY = isFullBleed
         ? (safePage - 1) * A4_HEIGHT_PX

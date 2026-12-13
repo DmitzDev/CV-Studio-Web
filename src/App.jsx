@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { PenTool, Eye } from 'lucide-react';
 import Navbar from './components/Navbar/Navbar';
 import Editor from './components/Editor/Editor';
@@ -22,13 +22,7 @@ import './App.css';
 function App() {
   const initialStore = useMemo(() => loadInitialProfiles(), []);
 
-  const [isLoading, setIsLoading] = useState(() => {
-    try {
-      return !sessionStorage.getItem('cv_studio_intro_seen');
-    } catch {
-      return true;
-    }
-  });
+  const [isLoading, setIsLoading] = useState(true);
 
   const [workspaceTheme, setWorkspaceTheme] = useState(() => {
     try {
@@ -44,6 +38,7 @@ function App() {
   const [toasts, setToasts] = useState([]);
   const [isResetModalOpen, setIsResetModalOpen] = useState(false);
   const [isCVManagerOpen, setIsCVManagerOpen] = useState(false);
+  const previewPagesRef = useRef(1);
   const [trackPickerState, setTrackPickerState] = useState({
     isOpen: initialStore.isFirstVisit,
     mode: 'onboarding' // 'onboarding' | 'create' | 'switch'
@@ -96,9 +91,6 @@ function App() {
   );
 
   const handleIntroFinish = useCallback(() => {
-    try {
-      sessionStorage.setItem('cv_studio_intro_seen', '1');
-    } catch { /* ignore */ }
     setIsLoading(false);
   }, []);
 
@@ -199,19 +191,16 @@ function App() {
     showToast('All fields cleared for this CV.', 'info');
   };
 
-  const handlePrint = () => {
-    const previousTitle = document.title;
-    const cleanName = (activeProfile.data.personal.fullName || activeProfile.name || 'CV')
-      .trim()
-      .replace(/[^\w\s-]/g, '');
-    document.title = `${cleanName || 'CV'} - Resume`;
-    showToast('Tip: Select "Save as PDF" in the print dialog to download.', 'info');
-    setTimeout(() => {
-      window.print();
-      setTimeout(() => {
-        document.title = previousTitle;
-      }, 250);
-    }, 80);
+  const handleDownloadPDF = async () => {
+    try {
+      showToast('Generating A4 PDF...', 'info');
+      const { exportProfileToPdf } = await import('./utils/exportPdf');
+      await exportProfileToPdf(activeProfile, previewPagesRef.current);
+      showToast('A4 PDF resume downloaded!');
+    } catch (err) {
+      console.error('[PDF Export Error]', err);
+      showToast(err?.message || 'Could not generate PDF. Please refresh and try again.', 'error');
+    }
   };
 
   const handleExportDocx = async () => {
@@ -299,7 +288,7 @@ function App() {
         onOpenTrackPicker={() => setTrackPickerState({ isOpen: true, mode: 'switch' })}
         onLoadSample={handleLoadSample}
         onReset={() => setIsResetModalOpen(true)}
-        onPrint={handlePrint}
+        onDownloadPDF={handleDownloadPDF}
         onExportDocx={handleExportDocx}
         onExportJSON={handleExportJSON}
         onImportJSON={handleImportJSON}
@@ -321,7 +310,12 @@ function App() {
           onOpenTrackPicker={() => setTrackPickerState({ isOpen: true, mode: 'switch' })}
           onNotify={showToast}
         />
-        <Preview profile={activeProfile} />
+        <Preview
+          profile={activeProfile}
+          onPageCountChange={(count) => {
+            previewPagesRef.current = count;
+          }}
+        />
       </main>
 
       {/* Mobile Bottom Tab Switcher */}
