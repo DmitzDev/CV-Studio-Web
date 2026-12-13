@@ -190,19 +190,14 @@ function App() {
     showToast('All fields cleared for this CV.', 'info');
   };
 
-  const handlePrint = () => {
-    const previousTitle = document.title;
-    const cleanName = (activeProfile.data.personal.fullName || activeProfile.name || 'CV')
-      .trim()
-      .replace(/[^\w\s-]/g, '');
-    document.title = `${cleanName || 'CV'} - Resume`;
-    showToast('Tip: Select "Save as PDF" in the print dialog to download.', 'info');
-    setTimeout(() => {
-      window.print();
-      setTimeout(() => {
-        document.title = previousTitle;
-      }, 250);
-    }, 80);
+  const handleDownloadPDF = async () => {
+    try {
+      const { exportProfileToPdf } = await import('./utils/exportPdf');
+      await exportProfileToPdf(activeProfile);
+      showToast('A4 PDF resume downloaded!');
+    } catch {
+      showToast('Could not generate PDF. Please try again.', 'error');
+    }
   };
 
   const handleExportDocx = async () => {
@@ -290,7 +285,7 @@ function App() {
         onOpenTrackPicker={() => setTrackPickerState({ isOpen: true, mode: 'switch' })}
         onLoadSample={handleLoadSample}
         onReset={() => setIsResetModalOpen(true)}
-        onPrint={handlePrint}
+        onDownloadPDF={handleDownloadPDF}
         onExportDocx={handleExportDocx}
         onExportJSON={handleExportJSON}
         onImportJSON={handleImportJSON}

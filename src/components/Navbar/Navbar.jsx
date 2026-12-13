@@ -23,7 +23,7 @@ function Navbar({
     onOpenTrackPicker,
     onReset,
     onLoadSample,
-    onPrint,
+    onDownloadPDF,
     onExportDocx,
     onExportJSON,
     onImportJSON,
@@ -223,12 +223,12 @@ function Navbar({
                     )}
                 </div>
 
-                {/* Primary Download PDF Button */}
+                {/* Primary 1-Click Automatic Download PDF Button */}
                 <button
                     type="button"
                     className="btn btn-primary btn-nav-pdf"
-                    onClick={onPrint}
-                    title="Download ATS-safe PDF (choose Save as PDF)"
+                    onClick={onDownloadPDF}
+                    title="Download A4 PDF resume immediately"
                 >
                     <Download size={14} />
                     <span className="pdf-label-full">Download PDF</span>
