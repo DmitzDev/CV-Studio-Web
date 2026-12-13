@@ -11,6 +11,55 @@ const PAGE_MARGIN_Y_PX = 49; // 13mm top & bottom page margin
 const PAGE_CONTENT_PX = A4_HEIGHT_PX - PAGE_MARGIN_Y_PX * 2; // 1025px printable slice
 const RENDER_SCALE = 2.5; // ~240 DPI crisp text & sharp borders
 
+function applySmartPageBreaks(clone, isFullBleed, totalPages) {
+    if (totalPages <= 1) return;
+
+    const getBreakY = (pageIdx) =>
+        isFullBleed
+            ? pageIdx * A4_HEIGHT_PX
+            : PAGE_MARGIN_Y_PX + pageIdx * PAGE_CONTENT_PX;
+
+    // Extra breathing room at the top of Page 2+ for full-bleed templates (Exec & 2-Col)
+    const nextPageTopPad = isFullBleed ? 42 : 4;
+
+    const containers = clone.classList.contains('cv-template-two-column')
+        ? [
+              clone.querySelector('.cv-sidebar-rail'),
+              clone.querySelector('.cv-main-column')
+          ].filter(Boolean)
+        : [clone];
+
+    for (const container of containers) {
+        const blocks = container.querySelectorAll(
+            '.cv-section-heading, .cv-item-header, .cv-item, .cv-bullet-list li, .cv-cert-row, .cv-language-row, .cv-ref-item, .cv-summary-text, .cv-skills-text'
+        );
+
+        for (const el of blocks) {
+            const cloneRect = clone.getBoundingClientRect();
+            const rect = el.getBoundingClientRect();
+            if (rect.height <= 0 || rect.height > PAGE_CONTENT_PX * 0.35) continue;
+
+            const top = rect.top - cloneRect.top;
+            const bottom = rect.bottom - cloneRect.top;
+
+            for (let p = 1; p < totalPages; p++) {
+                const breakY = getBreakY(p);
+                // If an element straddles the page break (or sits inside the top danger zone on full-bleed)
+                const straddlesBreak = top < breakY && bottom > breakY - 4;
+                const hugsTopOfFullBleed =
+                    isFullBleed && top >= breakY && top < breakY + nextPageTopPad - 4;
+
+                if (straddlesBreak || hugsTopOfFullBleed) {
+                    const pushPx = Math.ceil(breakY + nextPageTopPad - top);
+                    const currentMt = parseFloat(window.getComputedStyle(el).marginTop) || 0;
+                    el.style.marginTop = `${currentMt + pushPx}px`;
+                    break;
+                }
+            }
+        }
+    }
+}
+
 export async function exportProfileToPdf(profile, targetPages = null) {
     const sourceSheet = document.querySelector('.cv-sheet');
     if (!sourceSheet) {
@@ -67,9 +116,16 @@ export async function exportProfileToPdf(profile, targetPages = null) {
                 ? targetPages
                 : computedPages;
 
+        // Prevent sliced-in-half lines & add clean Page 2+ top margin for all 4 templates
+        applySmartPageBreaks(clone, isFullBleed, totalPages);
+
         // Extend two-column sidebar rail cleanly to the bottom of the final page
         if (template === 'two-column') {
             clone.style.minHeight = `${totalPages * A4_HEIGHT_PX}px`;
+            const grid = clone.querySelector('.cv-two-col-grid');
+            if (grid) {
+                grid.style.minHeight = `${totalPages * A4_HEIGHT_PX}px`;
+            }
         }
 
         const fullCanvas = await html2canvas(clone, {
